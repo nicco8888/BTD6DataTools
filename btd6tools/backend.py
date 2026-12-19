@@ -10,7 +10,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import profile, sources, sprites
+from . import artwork, profile, sources, sprites
 
 
 def dump(obj):
@@ -23,11 +23,11 @@ def write(path, obj):
     path.write_text(dump(obj) + "\n", encoding="utf8")
 
 
-def prepare(raw):
+def prepare(raw, *, refs=None):
     model, loc, rounds = sources.read_gameplay(raw)
     fingerprint = hashlib.sha256(model).hexdigest()
     known = fingerprint == profile.MODEL_HASH
-    tables = profile.decode(model, loc) if known else {}
+    tables = profile.decode(model, loc, artwork=refs) if known else {}
     if known:
         if (
             len(rounds.get("DefaultRoundSet", [])) != 140
@@ -136,8 +136,10 @@ def publish_files(folder, tables, meta):
             )
         write(folder / "builds.json", builds)
         files["builds"] = "builds.json"
-    if meta["images"]:
+    if (folder / "sprites/manifest.json").is_file():
         files["art"] = "sprites/manifest.json"
+    if (folder / "art/manifest.json").is_file():
+        files["artwork"] = "art/manifest.json"
     write(
         folder / "index.json",
         {
@@ -200,10 +202,12 @@ def build(
             shutil.copyfile(source, archive)
             if sources.digest(source) != sources.digest(archive):
                 raise ValueError("Input changed during copy")
-        fingerprint, known, tables = prepare(archive)
+        refs = {"abilities": {}, "heroes": {}}
+        fingerprint, known, tables = prepare(archive, refs=refs)
         web = work / "web"
         web.mkdir()
         images = 0
+        extra = archived = 0
         missing = []
         art_source = "none"
         if art and Path(art).is_file():
@@ -238,12 +242,28 @@ def build(
             art_source = "PNG inventory" if png else "Unity"
             progress("Matching tower artwork from " + str(data) + " ...")
             try:
-                images, missing = sprites.collect(data, web / "sprites", png=png)
+                images, missing = sprites.collect(
+                    data, web / "sprites", png=png,
+                    library=None if png else work / "artwork/towers",
+                )
             except Exception as exc:
                 if art:
                     raise
                 shutil.rmtree(web / "sprites", ignore_errors=True)
+                shutil.rmtree(work / "artwork/towers", ignore_errors=True)
                 missing = ["Artwork import failed: " + str(exc)]
+            if not png:
+                progress("Resolving bloons, hero skins, abilities and Knowledge...")
+                try:
+                    extra, archived, issues = artwork.collect(
+                        data, archive, tables, refs, web / "art",
+                        work / "artwork/extended", progress,
+                    )
+                    missing.extend(issues)
+                except Exception as exc:
+                    shutil.rmtree(web / "art", ignore_errors=True)
+                    shutil.rmtree(work / "artwork/extended", ignore_errors=True)
+                    missing.append("Extended artwork import failed: " + str(exc))
             if missing:
                 write(raw / "art-review.json", missing)
         now = datetime.now(timezone.utc)
@@ -253,7 +273,10 @@ def build(
             "versionLabel": label,
             "modelSHA256": fingerprint,
             "status": "decoded" if known else "partial-unknown-model",
-            "images": images,
+            "images": images + extra,
+            "towerImages": images,
+            "extendedImages": extra,
+            "archivedImages": archived + (images if art_source == "Unity" else 0),
             "artSource": art_source,
             "artReview": len(missing),
             "readIssues": len(json.loads((raw / "issues.json").read_text()))

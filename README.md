@@ -44,7 +44,41 @@ Steam support is experimental. The adapter reads the game_model, game_data and l
 
 For recognized game models the artwork reader tries sprite_atlases and asset_library bundles. It also checks asset_references for the special 555-SuperMonkey portrait. The full square texture retains the transparent padding used by the catalog sample. The cropped sprite may fail the color comparison.
 
-The reader compares names and small color samples from the prior reviewed export. The catalog covers 447 portraits and 405 icons, excluding hero and bloon artwork. Matches are approximate and need visual review. Check the image count and raw/art-review.json for misses or errors. A missing portrait omits that row from the artwork manifest. A gameplay-only website package is possible if art fails. Use --no-art for a faster run. No files in the game installation are changed.
+The tower reader compares names and small color samples from the prior reviewed export. The tower catalog covers 447 portraits and 405 icons. Matches are approximate and need visual review. A missing tower portrait omits that row from the tower manifest. Check the image counts and raw/art-review.json for misses or errors. A gameplay-only website package is possible if art fails. Use --no-art for a faster run. No files in the game installation are changed.
+
+### Bloons, heroes, abilities and Monkey Knowledge
+
+Build directly from Steam with the default artwork settings to get both collections. Earlier PNG inventories and artwork ZIPs still supply tower art only. A complete Steam build takes several minutes and stores original-resolution PNGs alongside the web output. Only the contents of web/ go into the website ZIP.
+
+The extended reader uses the verified model's hero and ability references, the game's skin and Knowledge data, and the Windows v2 Addressables catalog in StreamingAssets/aa/catalog.bin. It resolves a GUID to an exact asset path or a sprite to its named atlas. An unsupported catalog or an incomplete import is reported in raw/art-review.json. The gameplay decoder and the tower matcher remain independent of this step.
+
+Read index.json in the website package. The files.art entry still points to sprites/manifest.json for towers. The new files.artwork entry points to art/manifest.json. Resolve each nonempty reference with the **files** dictionary inside that second manifest. Its paths are relative to art/. Check **missing** for unresolved references.
+
+| Manifest field | Lookup |
+| --- | --- |
+| bloons | Use the ID from Bloons.json and read icon. Diamondback segments have a null icon and a fallback pointing to the parent boss ID of the same tier and difficulty. |
+| damage, defeat | Use the original bloon icon reference. Damage maps stage numbers to sprite references. Defeat maps normal and elite boss portraits to their defeated versions. |
+| properties | Look up Camo, Regrow, Fortified, Black, White, Lead or Purple. These are display icons, separate from inferred damage rules. |
+| heroes | Use the Hero from Heroes.json, then the skin ID. The default skin ID equals the hero ID. Each stage has inclusive first and last levels. Store previews are separate. |
+| abilities | Use the numeric ID from AbilityModels.json or AbilityLinks.json as a string. A null value means the game supplied no icon. For a skin, look up the reference in swaps and keep the original when absent. |
+| buttons, spells, shop | Additional button graphics, Corvus spells and Geraldo shop items keyed by asset names. An alternate button does not establish a link to a particular ability model. |
+| knowledge | Use the ID from Knowledge.json. |
+
+For example, to get Cyber Quincy's level 7 portrait from a local snapshot, run this Python code with snapshot set to a pathlib.Path.
+
+```python
+import json
+
+art = snapshot / "web/art"
+doc = json.loads((art / "manifest.json").read_bytes())
+skin = doc["heroes"]["Quincy"]["Cyber Quincy"]
+stage = next(s for s in skin["stages"] if s["first"] <= 7 <= s["last"])
+print(art / doc["files"][stage["portrait"]])
+```
+
+The snapshot's artwork/towers/manifest.json maps tower WebP paths to PNG records. In artwork/extended/manifest.json, addresses maps GUIDs to asset paths and objects maps paths, atlas references and mesh texture names to PNG records. Each record includes its bundle, Unity object ID as a string, type, name and dimensions. Model textures and damage masks wrap 3D geometry and stay in the local archive. They are unsuitable as standalone website portraits.
+
+The image totals in index.json cover unique WebPs. towerImages and extendedImages give the breakdown. archivedImages counts local PNGs. Many gameplay rows intentionally share an image.
 
 ## Using a snapshot
 
@@ -79,3 +113,5 @@ py -m unittest discover -s tests -v
 ```
 
 The first run skips private fixtures unless configured. The Unity test needs the optional dependency. Use the virtual environment's Python for that test. Tests write only to temporary directories.
+
+To validate all artwork, set BTD6_SNAPSHOT to a complete direct Steam snapshot with its sibling .web.zip present and BTD6_GAMEPLAY to its raw/gameplay.zip. Run the suite again. The snapshot test opens every WebP and PNG, checks the manifests and original dimensions, and compares every ZIP entry to the web directory.

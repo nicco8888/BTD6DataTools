@@ -68,6 +68,11 @@ def main(argv=None):
             print("Snapshot:", path)
             print("Records:", meta["counts"])
             print("Artwork:", meta["images"])
+            if meta["archivedImages"]:
+                print(
+                    f"  {meta['towerImages']} tower and {meta['extendedImages']} additional WebPs"
+                )
+                print("Original-resolution PNGs:", meta["archivedImages"], "in", path / "artwork")
             if meta["artReview"]:
                 print("Artwork incomplete. See", path / "raw/art-review.json")
             if meta["readIssues"]:

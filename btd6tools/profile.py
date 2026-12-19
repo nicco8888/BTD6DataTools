@@ -12,7 +12,7 @@ import struct
 MODEL_HASH = "8f84ef5e734ceae46062a183cb45b65fa0a89cd8ff4c473c7a150aaef0d106a7"
 
 
-def decode(b: bytes, loc: dict[str, str]) -> dict:
+def decode(b: bytes, loc: dict[str, str], *, artwork=None) -> dict:
     """Return record tables without accessing files or modifying user data."""
     if hashlib.sha256(b).hexdigest() != MODEL_HASH:
         raise ValueError("Unsupported model fingerprint")
@@ -204,6 +204,8 @@ def decode(b: bytes, loc: dict[str, str]) -> dict:
             name, p = nullable(p)
             desc, p = nullable(p)
             img, p = string(p)
+            if artwork is not None:
+                artwork["abilities"][298418 + j] = img or None
             ref = i(p)
             alias, p = nullable(p + 6)
             yield 298418 + j, start, name, ref, alias, f(p + 45)
@@ -505,6 +507,10 @@ def decode(b: bytes, loc: dict[str, str]) -> dict:
         if i(o + 18) != 16 or not 1 <= level <= 20:
             continue
         hero = m[1].decode().replace("GreenFoot", "Greenfoot")
+        if artwork is not None:
+            _, cursor = string(m.end())
+            portrait, _ = string(cursor)
+            artwork["heroes"][hero, level] = portrait
         key = next(
             j
             for j in range(140813, 141448)
