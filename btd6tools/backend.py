@@ -10,7 +10,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import profile, sources
+from . import profile, sources, sprites
 
 
 def dump(obj):
@@ -168,13 +168,21 @@ def verify(folder):
     return doc["metadata"]
 
 
-def build(source, root, art=None, label=None):
+def build(
+    source, root, art=None, label=None, *, auto_art=True, progress=lambda message: None
+):
     """Create a new self-contained snapshot. Never update an existing directory."""
     source = Path(source).resolve()
     root = Path(root).resolve()
     if not source.exists():
         raise ValueError("Missing input: " + str(source))
-    if source.is_dir() and (source == root or source in root.parents):
+    export_folder = None
+    if source.is_dir() and (
+        (source / "TextAsset").is_dir() or (source / "GameArchive").is_dir()
+    ):
+        export_folder = sources.find_export(source)
+    input_dir = export_folder or source
+    if input_dir.is_dir() and (input_dir == root or input_dir in root.parents):
         raise ValueError("Store snapshots outside the source tree")
     root.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix=".building-", dir=root))
@@ -182,7 +190,11 @@ def build(source, root, art=None, label=None):
         raw = work / "raw"
         raw.mkdir()
         archive = raw / "gameplay.zip"
-        if source.is_dir():
+        if export_folder:
+            progress("Reading earlier extraction from " + str(export_folder))
+            sources.from_export(export_folder, archive)
+        elif source.is_dir():
+            progress("Reading gameplay bundles...")
             sources.from_unity(source, raw)
         else:
             shutil.copyfile(source, archive)
@@ -192,7 +204,10 @@ def build(source, root, art=None, label=None):
         web = work / "web"
         web.mkdir()
         images = 0
-        if art:
+        missing = []
+        art_source = "none"
+        if art and Path(art).is_file():
+            art_source = "art archive"
             images, used = sources.artwork(Path(art), web / "sprites")
             expected = {(x["Tower"], x["Build"]) for x in tables.get("Upgrades", [])}
             expected.update(
@@ -202,6 +217,35 @@ def build(source, root, art=None, label=None):
                 raise ValueError(
                     "Artwork missing for one or more tower or upgrade builds"
                 )
+        elif art or (source.is_dir() and auto_art and known):
+            data = (
+                source
+                if source.name.lower().endswith("_data")
+                else source / "BloonsTD6_Data"
+            )
+            if art:
+                data = Path(art)
+            elif export_folder:
+                data = next(
+                    (
+                        p / "RawAssets/SpriteDataStorage"
+                        for p in export_folder.parents
+                        if (p / "RawAssets/SpriteDataStorage/inventory.csv").is_file()
+                    ),
+                    source / "RawAssets/SpriteDataStorage",
+                )
+            png = bool(art or export_folder)
+            art_source = "PNG inventory" if png else "Unity"
+            progress("Matching tower artwork from " + str(data) + " ...")
+            try:
+                images, missing = sprites.collect(data, web / "sprites", png=png)
+            except Exception as exc:
+                if art:
+                    raise
+                shutil.rmtree(web / "sprites", ignore_errors=True)
+                missing = ["Artwork import failed: " + str(exc)]
+            if missing:
+                write(raw / "art-review.json", missing)
         now = datetime.now(timezone.utc)
         meta = {
             "schema": 1,
@@ -210,6 +254,8 @@ def build(source, root, art=None, label=None):
             "modelSHA256": fingerprint,
             "status": "decoded" if known else "partial-unknown-model",
             "images": images,
+            "artSource": art_source,
+            "artReview": len(missing),
             "readIssues": len(json.loads((raw / "issues.json").read_text()))
             if (raw / "issues.json").exists()
             else 0,

@@ -206,3 +206,34 @@ def artwork(archive, target):
             json.dumps(rows, ensure_ascii=False), encoding="utf8"
         )
     return len(files), used
+
+
+def find_export(root):
+    """Identify previous ArchiveBTD6 runs by their exported object files."""
+    if (root / "TextAsset").is_dir():
+        return root
+    for folder in sorted(
+        (root / "GameArchive").glob("*/Export-*"),
+        key=lambda x: x.stat().st_mtime,
+        reverse=True,
+    ):
+        if (
+            (folder / "TextAsset/00003_0000002_sim_model.bin").is_file()
+            and (folder / "TextAsset/00004_0000332_English.txt").is_file()
+            and (folder / "MonoBehaviour").is_dir()
+        ):
+            return folder
+    raise ValueError("No compatible Export-* folder found in " + str(root))
+
+
+def from_export(folder, dest):
+    """The original numbered export groups Full and Half in different source IDs."""
+    text = folder / "TextAsset"
+    paths = [text / "00003_0000002_sim_model.bin", text / "00004_0000332_English.txt"]
+    paths.extend(text.glob("00003_*_sim_guids.bin"))
+    paths.extend(sorted((folder / "MonoBehaviour").glob("00002_*.json")))
+    with zipfile.ZipFile(dest, "x", zipfile.ZIP_DEFLATED) as z:
+        for p in paths:
+            if folder.resolve() not in p.resolve().parents:
+                raise ValueError("Unexpected archive path")
+            z.write(p, p.relative_to(folder).as_posix())

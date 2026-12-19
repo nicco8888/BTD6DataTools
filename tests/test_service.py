@@ -150,3 +150,45 @@ class TestService(unittest.TestCase):
             self.assertEqual(len(rounds), 5496)
             self.assertEqual(len({r["Set"] for r in rounds}), 54)
             self.assertEqual(sum(len(r["Groups"]) for r in rounds), 22726)
+
+    def test_previous_export(self):
+        old = self.base / "GameArchive/run/Export-test"
+        text = old / "TextAsset"
+        text.mkdir(parents=True)
+        (text / "00003_0000002_sim_model.bin").write_bytes(b"new")
+        (text / "00004_0000332_English.txt").write_bytes(ENGLISH)
+        (old / "MonoBehaviour").mkdir()
+        (old / "MonoBehaviour/00008_wrong.json").write_bytes(b"bad")
+        path, m = backend.build(self.base, self.dest)
+        self.assertEqual(m["counts"]["English"], 1)
+        self.assertEqual(backend.verify(path)["status"], "partial-unknown-model")
+
+    @unittest.skipUnless(find_spec("UnityPy"), "optional UnityPy")
+    def test_unity_art(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from PIL import Image
+
+        from btd6tools import sprites
+
+        data = self.base / "Full"
+        data.mkdir()
+        (data / "asset_library_assets_all_test.bundle").touch()
+        catalog = json.loads(
+            Path(sprites.__file__).with_name("catalog.json").read_text()
+        )
+        ref = catalog["matches"]["dart-monkey/portraits/0-0-0.webp"]
+        image = Image.frombytes("RGB", (8, 8), bytes.fromhex(ref["sample"]))
+        obj = SimpleNamespace(
+            type=SimpleNamespace(name="Texture2D"),
+            peek_name=lambda: ref["names"][0],
+            read=lambda: SimpleNamespace(image=image),
+        )
+        with patch("UnityPy.load", return_value=SimpleNamespace(objects=[obj])):
+            count, missing = sprites.collect(self.base, self.dest)
+        self.assertEqual((count, len(missing)), (1, 851))
+        self.assertEqual(
+            json.loads((self.dest / "manifest.json").read_text())[0]["tower"],
+            "Dart Monkey",
+        )

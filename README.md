@@ -1,18 +1,30 @@
-# BTD6DataTools 0.1.0
-
-A local Python 3.10+ command-line tool for turning an existing BTD6 gameplay archive into versioned SQLite snapshots and static website data. Run commands from the directory containing pyproject.toml. No AssetRipper session, database server or pip install is needed for ZIP inputs.
+# BTD6DataTools 0.2.0
 
 ## Windows quick start
 
-Extract the project to C:\Dev\BTD6DataTools. These PowerShell examples assume the two archived inputs are in Downloads. Adjust those paths as needed.
+Extract the project into a fresh folder and double-click Build.cmd. You need Python 3.10+ with the Windows py launcher. The first run uses pip and an internet connection to install UnityPy and Pillow in a local .venv. Subsequent runs reuse it. No AssetRipper session, input ZIPs or database server required. Wait for the final output paths before closing the window.
+
+The launcher looks for a Steam installation first. If detection fails, it checks for your previous local GameArchive exports. You can also drag the game folder containing BloonsTD6_Data onto Build.cmd. To explicitly reuse the earlier uncompressed ArchiveBTD6 export and RawAssets PNG inventory, drag the BTD6 Assets folder onto it. This uses the most recently modified compatible Export-* folder, which may be from an older patch. No automatic switch to older data after a failed Steam import.
+
+PowerShell alternatives from the extracted folder
 
 ```powershell
-cd C:\Dev\BTD6DataTools
-py -m btd6tools build "$HOME\Downloads\BTD6Gameplay.zip" --art "$HOME\Downloads\CrosspathLab.zip"
+.\Build.cmd
+.\Build.cmd "C:\Documents\BTD6 Assets"
+.\Build.cmd --no-art
+```
+
+For manual use, install the dependencies with py -m pip install ".[unity]" or use .\.venv\Scripts\python.exe in place of py after running Build.cmd.
+
+```powershell
+py -m btd6tools detect
+py -m btd6tools build
 py -m btd6tools list
 ```
 
-Omit --art and its argument for a data-only run. Use --root with build or list to change the default C:\Documents\BTD6 Assets\Snapshots (~/BTD6DataTools-data on other platforms). Use --label "patch name" for your own tracking. Labels never select a decoder. Keep the input archives and snapshots outside Git. Each build uses fresh disk space.
+Use --art with a SpriteDataStorage directory containing inventory.csv to supply your own earlier artwork. Legacy ZIP input remains optional. Use py -m btd6tools build gameplay.zip --art art.zip for older exports.
+
+Use --root with build or list to change the default C:\Documents\BTD6 Assets\Snapshots (~/BTD6DataTools-data on other platforms). Use --label "patch name" for your own tracking. Labels never select a decoder. Keep the input archives and snapshots outside Git. Each build uses fresh disk space.
 
 The CLI prints a snapshot folder and, on a supported model, a sibling .web.zip. A successful build exits 0. A readable unknown model exits 2 with a partial snapshot, preserving raw input, English and any readable rounds. Website export is disabled for that snapshot. Other failures exit 1 or print an argument error. If the export alone fails, the verified snapshot remains available.
 
@@ -26,18 +38,11 @@ py -m btd6tools export "$first" "$HOME\Downloads\fresh-export.zip"
 
 Use actual snapshot directories. New export and diff targets must be unused. Verification checks files against local SHA-256 values for accidental changes. Diff compares keyed entities and reports skipped tables separately. It excludes images and detailed evidence tables. Keep editorial notes and Google Sheets separate.
 
-## Optional Steam input
+## Inputs and artwork
 
-Experimental. Tested with synthetic Unity TextAssets. A real Windows Steam installation still needs testing. Use trusted inputs only.
+Steam support is experimental. The adapter reads the game_model, game_data and localization bundles, preferring Full when unique. It preserves copies and builds raw/gameplay.zip internally. Review raw/issues.json if present. Ambiguous bundles or failed gameplay checks abort the build. Direct reading has been tested on synthetic Unity data, not a live Windows installation.
 
-```powershell
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install ".[unity]"
-.\.venv\Scripts\python.exe -m btd6tools detect
-.\.venv\Scripts\python.exe -m btd6tools build
-```
-
-Alternatively supply the game directory containing BloonsTD6_Data after build. The adapter reads the game_model, game_data and localization bundles, preferring Full when unique. It preserves copies and builds raw/gameplay.zip. Review raw/issues.json if present. Missing required inputs, ambiguous bundles or failed validation abort the build. This adapter covers gameplay only. Artwork currently comes from CrosspathLab.zip. It does not collect additional hero portraits or bloon sprites from Steam.
+For recognized game models the artwork reader tries sprite_atlases and asset_library bundles. It compares names and small color samples from the prior reviewed export. The catalog covers 447 portraits and 405 icons, excluding hero and bloon artwork. Matches are approximate and need visual review. Check the image count and raw/art-review.json for misses or errors. A missing portrait omits that row from the artwork manifest. A gameplay-only website package is possible if art fails. Use --no-art for a faster run. No files in the game installation are changed.
 
 ## Using a snapshot
 

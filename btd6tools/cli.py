@@ -22,7 +22,11 @@ def main(argv=None):
     cmds = p.add_subparsers(dest="cmd", required=True)
     b = cmds.add_parser("build", help="Import a gameplay ZIP or Steam game folder")
     b.add_argument("source", type=Path, nargs="?", help="Omit to search Steam")
-    b.add_argument("--art", type=Path, help="CrosspathLab.zip with WebP images")
+    art = b.add_mutually_exclusive_group()
+    art.add_argument(
+        "--art", type=Path, help="SpriteDataStorage directory or legacy artwork ZIP"
+    )
+    art.add_argument("--no-art", action="store_true", help="Read gameplay only")
     b.add_argument("--label", help="Optional game version or personal label")
     for v in (b, cmds.add_parser("list", help="List saved snapshots")):
         v.add_argument("--root", type=Path, default=DEFAULT)
@@ -41,12 +45,31 @@ def main(argv=None):
         if args.cmd == "detect":
             print(sources.discover())
         elif args.cmd == "build":
-            source = args.source or sources.discover()
+            source = args.source
+            if source is None:
+                try:
+                    source = sources.discover()
+                except ValueError:
+                    source = DEFAULT.parent
+                    if os.name != "nt" or not (source / "GameArchive").is_dir():
+                        raise
+                    print(
+                        "Steam not found. Using a previous local extraction, which may be older."
+                    )
             print("Reading", source, flush=True)
-            path, meta = backend.build(source, args.root, args.art, args.label)
+            path, meta = backend.build(
+                source,
+                args.root,
+                args.art,
+                args.label,
+                auto_art=not args.no_art,
+                progress=lambda line: print(line, flush=True),
+            )
             print("Snapshot:", path)
             print("Records:", meta["counts"])
             print("Artwork:", meta["images"])
+            if meta["artReview"]:
+                print("Artwork incomplete. See", path / "raw/art-review.json")
             if meta["readIssues"]:
                 print("See raw/issues.json for Unity read issues.")
             if meta["status"] != "decoded":

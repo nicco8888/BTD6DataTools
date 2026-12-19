@@ -4,15 +4,18 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "btd6datatools"
-version = "0.1.0"
+version = "0.2.0"
 description = "Local BTD6 archive, model analysis and website exports"
 requires-python = ">=3.10"
 
 [project.optional-dependencies]
-unity = ["UnityPy==1.25.4"]
+unity = ["UnityPy==1.25.4", "Pillow>=9.1"]
 
 [project.scripts]
 btd6 = "btd6tools.cli:main"
 
 [tool.setuptools]
 packages = ["btd6tools"]
+
+[tool.setuptools.package-data]
+btd6tools = ["catalog.json"]
