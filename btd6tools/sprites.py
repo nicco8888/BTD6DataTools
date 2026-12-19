@@ -19,14 +19,26 @@ def signature(image):
 
 
 def unity_images(data, wanted):
+    def bundles(prefix):
+        paths = sorted(data.rglob(prefix + "_assets_all_*.bundle"))
+        return [p for p in paths if p.parent.name.lower() == "full"] or paths
+
+    files = bundles("sprite_atlases") + bundles("asset_library")
+    # The special portrait lives in asset_references. Load it separately so
+    # unrelated objects there cannot compete with the regular tower artwork.
+    special = {"555-SuperMonkey"}.intersection(wanted)
+    references = bundles("asset_references") if special else []
+    if not files and not references:
+        raise ValueError("No tower artwork bundles")
+    if files:
+        yield from _bundle_images(files, wanted)
+    if references:
+        yield from _bundle_images(references, special)
+
+
+def _bundle_images(files, wanted):
     import UnityPy
 
-    files = []
-    for prefix in ("sprite_atlases", "asset_library"):
-        paths = sorted(data.rglob(prefix + "_assets_all_*.bundle"))
-        files.extend([p for p in paths if p.parent.name.lower() == "full"] or paths)
-    if not files:
-        raise ValueError("No sprite_atlases or asset_library bundles")
     env = UnityPy.load(*(str(p) for p in files))
     errors = 0
     for obj in env.objects:

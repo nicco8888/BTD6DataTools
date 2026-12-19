@@ -40,9 +40,11 @@ Use actual snapshot directories. New export and diff targets must be unused. Ver
 
 ## Inputs and artwork
 
-Steam support is experimental. The adapter reads the game_model, game_data and localization bundles, preferring Full when unique. It preserves copies and builds raw/gameplay.zip internally. Review raw/issues.json if present. Ambiguous bundles or failed gameplay checks abort the build. Direct reading has been tested on synthetic Unity data, not a live Windows installation.
+Steam support is experimental. The adapter reads the game_model, game_data and localization bundles, preferring Full when unique. It preserves copies and builds raw/gameplay.zip internally. Review raw/issues.json if present. Ambiguous bundles or failed gameplay checks abort the build. Direct reading has been tested on synthetic Unity data and a Windows Steam installation.
 
-For recognized game models the artwork reader tries sprite_atlases and asset_library bundles. It compares names and small color samples from the prior reviewed export. The catalog covers 447 portraits and 405 icons, excluding hero and bloon artwork. Matches are approximate and need visual review. Check the image count and raw/art-review.json for misses or errors. A missing portrait omits that row from the artwork manifest. A gameplay-only website package is possible if art fails. Use --no-art for a faster run. No files in the game installation are changed.
+For recognized game models the artwork reader tries sprite_atlases and asset_library bundles. It also checks asset_references for the special 555-SuperMonkey portrait. The full square texture retains the transparent padding used by the catalog sample. The cropped sprite may fail the color comparison.
+
+The reader compares names and small color samples from the prior reviewed export. The catalog covers 447 portraits and 405 icons, excluding hero and bloon artwork. Matches are approximate and need visual review. Check the image count and raw/art-review.json for misses or errors. A missing portrait omits that row from the artwork manifest. A gameplay-only website package is possible if art fails. Use --no-art for a faster run. No files in the game installation are changed.
 
 ## Using a snapshot
 

@@ -164,6 +164,55 @@ class TestService(unittest.TestCase):
         self.assertEqual(backend.verify(path)["status"], "partial-unknown-model")
 
     @unittest.skipUnless(find_spec("UnityPy"), "optional UnityPy")
+    def test_special_super_monkey_from_asset_references(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from PIL import Image
+
+        from btd6tools import sprites
+
+        for variant in ("Full", "Half"):
+            folder = self.base / variant
+            folder.mkdir()
+            (folder / "asset_references_assets_all_test.bundle").touch()
+        regular = self.base / "Full/asset_library_assets_all_test.bundle"
+        regular.touch()
+        full = self.base / "Full/asset_references_assets_all_test.bundle"
+        rel = "super-monkey/special/5-5-5.webp"
+        catalog = json.loads(Path(sprites.__file__).with_name("catalog.json").read_text())
+
+        def candidate(kind, name, path):
+            sample = bytes.fromhex(catalog["matches"][path]["sample"])
+            image = Image.frombytes("RGB", (8, 8), sample)
+            return SimpleNamespace(
+                type=SimpleNamespace(name=kind),
+                peek_name=lambda: name,
+                read=lambda: SimpleNamespace(image=image),
+            )
+
+        dart = "dart-monkey/portraits/0-0-0.webp"
+        objects = [
+            candidate("Sprite", "555-SuperMonkey", dart),
+            candidate("Texture2D", "555-SuperMonkey", rel),
+            candidate("Texture2D", catalog["matches"][dart]["names"][0], dart),
+        ]
+
+        def load(*files):
+            return SimpleNamespace(objects=objects if str(full) in files else [])
+
+        with patch("UnityPy.load", side_effect=load) as loader:
+            count, missing = sprites.collect(self.base, self.dest)
+        loader.assert_any_call(str(full))
+        self.assertEqual(count, 1)
+        self.assertNotIn(rel, missing)
+        rows = json.loads((self.dest / "manifest.json").read_text())
+        self.assertEqual(rows, [r for r in catalog["rows"] if r["portrait"] == rel])
+        with Image.open(self.dest / rel) as portrait:
+            portrait.load()
+            self.assertEqual(portrait.format, "WEBP")
+
+    @unittest.skipUnless(find_spec("UnityPy"), "optional UnityPy")
     def test_unity_art(self):
         from types import SimpleNamespace
         from unittest.mock import patch

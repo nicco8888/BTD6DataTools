@@ -83,7 +83,8 @@ def from_unity(source, target):
             shutil.copyfile(original, copy)
             if digest(original) != digest(copy):
                 raise ValueError("Bundle changed during copy.")
-            env = UnityPy.load(str(copy))
+            # UnityPy can retain open handles and block snapshot renames on Windows.
+            env = UnityPy.load(copy.read_bytes())
             for j, obj in enumerate(env.objects):
                 if obj.type.name == "TextAsset":
                     item = obj.read()
