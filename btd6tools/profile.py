@@ -607,6 +607,7 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None, route_info=None, towe
     candidates = collections.defaultdict(list)
     filterrows = []
     excluded = {}
+    empty_tags = set()
     if route_info is not None:
         # FilterOutTagModel stores a nullable tag and a secondary selector.
         # Only use the common selector. Keep other forms for review.
@@ -615,6 +616,8 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None, route_info=None, towe
             tag, cursor = nullable(cursor)
             if tag and (i(cursor) == 18356 or (tag == "Lead" and i(cursor) == 19733)):
                 excluded[ident] = tag
+            elif tag == "" and i(cursor) == 18356:
+                empty_tags.add(ident)
             cursor += 4
         if cursor != boundary:
             raise ValueError("FilterOutTagModel boundary mismatch")
@@ -653,6 +656,7 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None, route_info=None, towe
                     if block(y) in (287130, 266643):
                         extra.update(z for z in kids(y) if block(z) != 243405)
             route_info[owner, code, scope, path[-1]] = {
+                "emptyTags": extra & empty_tags,
                 "damageFilters": {str(z): i(blocks[325183][2] + 8 * (z - 325183))
                                   for z in extra if block(z) == 325183},
                 "carrierCamo": camofilter([

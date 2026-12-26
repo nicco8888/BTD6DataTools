@@ -155,6 +155,8 @@ class Snapshot:
 def summary(row):
     return {
         "base": row["Base"], "support": row["Support"], "mk": row["KnowledgeChanges"],
+        "triggered": row.get("Triggered", {}),
+        "conditions": sorted({p["condition"] for p in row.get("Paths", []) if p.get("condition")}),
         "abilities": row["Abilities"], "notes": row["Notes"],
     }
 
@@ -164,7 +166,8 @@ def page(payload):
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     return (STATIC / "index.html").read_text(encoding="utf8").replace(
         "/*STYLE*/", (STATIC / "style.css").read_text(encoding="utf8")
-    ).replace("/*SCRIPT*/", (STATIC / "app.js").read_text(encoding="utf8")).replace(
+    ).replace("/*SCRIPT*/", "\n".join((STATIC / file).read_text(encoding="utf8")
+                                    for file in ("app.js", "planner.js"))).replace(
         "/*PAYLOAD*/", data
     ).encode("utf8")
 

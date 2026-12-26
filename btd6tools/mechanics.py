@@ -85,6 +85,14 @@ def restrictions(row, info, active):
     code = row["Build or level"]
     indirect = not info["attack"]
     if not active:
+        if (owner == "Sniper Monkey" and code == "paragon"
+                and info["attack"] == "AttackModel_Attack_SniperParagonAttack"
+                and projectiles == ["ProjectileModel_Projectile"]):
+            assumed[327821] = "visible target in direct line of fire"
+        if owner == "Glue Gunner" and main and projectiles[:1] == ["ProjectileModel_Projectile"]:
+            assumed[338663] = "fresh target without existing glue"
+            if glue:
+                assumed[338663] += ", enough time for a tick"
         if owner == "Etienne" and "Drone" in chain:
             assumed[368734] = "drone attacking within Etienne's radius"
         if owner == "Ice Monkey" and main and projectiles[-1:] == ["ProjectileModel_BaseProjectile"]:
@@ -148,7 +156,12 @@ def restrictions(row, info, active):
     # A damage-type filter fully covered by this hit's mask adds no new immunity.
     covered = {k for k, mask in info.get("damageFilters", {}).items()
                if mask and mask & row["Blocked mask"] == mask}
+    if owner == "Ice Monkey" and main and projectiles[:1] == ["ProjectileModel_Cryo"]:
+        covered.update(map(str, info.get("emptyTags", ())))
+    # A type filter can only affect the properties it tests. Its behavior
+    # on a matching target may depend on a linked damage model.
     if any(v not in assumed and k not in info["excluded"] and k not in covered
+           and not (0 < info.get("damageFilters", {}).get(k, 0) <= 127)
            for k, v in info["filterTypes"].items()):
         reasons.append("unresolved target or collision filter")
     if indirect:
@@ -181,6 +194,22 @@ def path_record(row, evidence, info, ability_ids):
     if owner == "Spike Factory" and "ProjectileModel_Projectile" in row["Reference chain"]:
         camo, reason = "Open", "track contact, no target lock required"
     reasons, assumptions = restrictions(row, info, abilities)
+    uncertain = 0
+    for mask in info.get("damageFilters", {}).values():
+        if 0 < mask <= 127:
+            uncertain |= mask & ~row["Blocked mask"]
+    chain_text = row["Reference chain"]
+    condition = None
+    if not abilities and reasons == ["dependent periodic damage"]:
+        if owner == "Mortar Monkey" and chain_text.endswith(" / Dot:Mortar"):
+            condition = "Burny Stuff has already applied and ticks on the target"
+    if not abilities and reasons == ["secondary projectile"]:
+        if owner == "Skywarden" and "ChilledModel_ChilledModel / ProjectileModel_IceShard" in chain_text:
+            condition = "a shard from a chilled Bloon reaches the target"
+        elif owner == "Wizard Monkey" and info["attack"] == "AttackModel_Attack Fireball_" and "ProjectileModel_Explosion" in chain_text:
+            condition = "a nearby Fireball has detonated and its blast reaches the target"
+        elif owner == "Glue Gunner" and "Glue:Linger / ProjectileModel_Linger" in chain_text:
+            condition = "a lingering glue projectile reaches the target"
     if owner == "Bloonscrapper" and not abilities and "Type 364948 / ProjectileModel_ShredHitProjectile" in row["Reference chain"]:
         camo, reason = info.get("carrierCamo") or "Review", "suction targeting filters"
     if owner == "Monkey Sub" and "SubmergeEffectModel_" in row["Reference chain"] and not abilities:
@@ -196,6 +225,7 @@ def path_record(row, evidence, info, ability_ids):
         "filterTypes": info["filterTypes"], "triggers": info["triggers"],
         "excludedTags": sorted(set(info["excluded"].values())),
         "review": reasons, "assumptions": assumptions,
+        "uncertainMask": uncertain, "condition": condition,
         "wallTarget": info["wallTarget"],
         "requiresThawed": 334675 in info["filterTypes"].values() and owner == "Ice Monkey",
         "shred": owner == "Bloonscrapper" and "ProjectileModel_ShredHitProjectile" in row["Reference chain"],
@@ -224,6 +254,8 @@ def screen(path, mask, camo, remove=0, detection=False, target=None):
             return path["camo"], "Camo " + path["camoBasis"]
     if path.get("shred") and target == "DDT":
         return "Review", "shred requires an eligible MOAB-class target"
+    if path.get("uncertainMask", 0) & mask:
+        return "Review", "additional damage filter for this property"
     if path["conditional"]:
         return "Review", ", ".join(path.get("review", [])) or "dependent effect"
     return "Pass", path["camoBasis"] if camo and not detection else "compatible mask"
@@ -238,7 +270,7 @@ def combine(states):
 
 
 def evaluate(row, target, *, camo=False, frozen=False, knowledge=(), village=None,
-             ability=None, explain=False):
+             ability=None, triggered=False, explain=False):
     """Evaluate one target. Ability selection isolates its linked damage paths."""
     if target not in TARGETS:
         raise ValueError("Unknown target " + target)
@@ -271,6 +303,9 @@ def evaluate(row, target, *, camo=False, frozen=False, knowledge=(), village=Non
     for p in row["Paths"]:
         if p["ability"] != scope:
             continue
+        if triggered and p.get("condition"):
+            p = {**p, "conditional": False, "review": [],
+                 "assumptions": [*p["assumptions"], p["condition"]]}
         state, why = screen(p, mask, camo or native_camo, remove, detection, target)
         states.append(state)
         if explain:
@@ -368,6 +403,7 @@ def analyze(tables, route_info, tower_sets):
             "Abilities": [{"id": i, "name": name, "cooldown": cooldowns[i]} for i, name in sorted(links[key].items())],
         }
         row["Base"] = summarize(row)
+        row["Triggered"] = changes(row, triggered=True) if any(p["condition"] for p in paths[key]) else {}
         row["Support"] = {}
         if code != "paragon":
             for village in ("radar", "mib"):
@@ -441,9 +477,9 @@ def compare_trials(rows, trials):
         options = trial.get("options", {})
         if row is None or not isinstance(hit, bool):
             raise ValueError(f"Invalid owner, build or damage in trial {i}")
-        if set(options) - {"camo", "frozen", "knowledge", "village", "ability"}:
+        if set(options) - {"camo", "frozen", "knowledge", "village", "ability", "triggered"}:
             raise ValueError(f"Unsupported conditions in trial {i}")
-        if any(not isinstance(options.get(k, False), bool) for k in ("camo", "frozen")):
+        if any(not isinstance(options.get(k, False), bool) for k in ("camo", "frozen", "triggered")):
             raise ValueError(f"Invalid property flag in trial {i}")
         predicted = evaluate(row, trial["target"], **options)
         status = "Review" if predicted == "Review" else (

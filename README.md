@@ -24,6 +24,12 @@ The launcher chooses the newest dated snapshot across C:\Documents\BTD6 Assets\S
 
 ### Reading crosspath effects
 
+Set **Priority** to general use or a specific damage check and enter an optional extra budget. Zero means no additional spending. For a target, the planner keeps the main build if it already passes, otherwise it selects the cheapest passing option within budget. A Review result cannot satisfy that check. The general heuristic ranks each path's strongest benefit, discounts expensive options and avoids losing existing passes. The second pick uses the other upgrade path when feasible. The expanded goal list shows all budgets. Saved preferences appear first.
+
+Select Radar Scanner, MIB or an available Monkey Knowledge scenario under **Damage checks** to recalculate coverage. These scenarios model individual effects. Prices and firing rates stay at their base values. Ability and secondary effect views leave the planner on ordinary attacks. **Secondary effect active** assumes the stated hit or tick already occurs. It does not establish whether the target can start the effect. Desktop observations keep this condition separate.
+
+Primary explosion estimates use the linked blast's own pierce and one detonation per shot. Sentry rates are per active unit. Timed bursts show shot spacing and are excluded from continuous volley estimates. Review and unknown projectile counts remain visible where the model cannot establish a result.
+
 A red slash marks a blocked damage check. A gold underline in the tree means the check needs review. Choosing a crosspath changes the selected card's code and icons. The tree always uses ordinary attacks, while the damage panel follows the selected scenario. Camo here measures possible damage to the layer, which can differ from detection.
 
 Choose a main upgrade, then a build. The guide displays the added upgrades, extra price and measured differences from that main upgrade. The table separates weapon values, child projectile pierce, target bonuses and ability effects. For simple direct hits the guide estimates damage per second from damage divided by interval. When the emission count is known, it also shows a volley estimate and a full-pierce upper bound for that weapon. Spread, targeting, buffs, special triggers and downtime can change the actual result. A blank projectile count means the emitter was not decoded.

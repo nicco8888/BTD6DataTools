@@ -66,6 +66,7 @@ def extract(tables, blocks, names, kids, block, walk, ids, ws, ps, i, f, nullabl
         emission = i(off + 8)
         kind = block(emission)
         shots = None
+        spacing = None
         if kind == 231049:
             shots = 1
         elif kind == 297002:
@@ -74,10 +75,27 @@ def extract(tables, blocks, names, kids, block, walk, ids, ws, ps, i, f, nullabl
             shots = i(fixed(emission, 26) + 4)
         elif kind == 330187:
             shots = i(fixed(emission, 14) + 4)
+        elif kind == 302338:
+            shots = i(fixed(emission, 17) + 8)
+        elif kind == 354410:
+            # Base headers, then the entire inherited arc array, then suffixes.
+            _, count, start, end = blocks[kind]
+            if end - start != count * (4 + 14 + 8):
+                raise ValueError("Unexpected inherited arc layout")
+            shots = i(start + count * 4 + (emission - kind) * 14 + 10)
+        elif kind == 368299:
+            shots = i(fixed(emission, 8))
+        elif kind == 341682:
+            start = fixed(emission, 16)
+            shots = i(start)
+            spacing = round(f(start + 4), 6)
+            if not 0 <= spacing < 60:
+                raise ValueError("Invalid burst spacing")
         if shots is not None and not 1 <= shots <= 64:
             raise ValueError("Invalid emission count")
         w["Emission type"] = kind
         w["Projectiles"] = shots
+        w["Burst spacing (s)"] = spacing
 
     bonuses, seen = [], set()
     projectiles = {}

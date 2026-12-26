@@ -5,7 +5,7 @@ import json
 import re
 from collections import defaultdict
 
-from .mechanics import TARGETS
+from .mechanics import BLASTS, TARGETS
 
 
 def main_codes():
@@ -85,6 +85,8 @@ def attack_stats(tables):
                     stats["Pierce"] = w["Pierce"]
                 if w.get("Projectiles"):
                     stats["Projectiles"] = w["Projectiles"]
+                if w.get("Burst spacing (s)") is not None:
+                    stats["Burst spacing (s)"] = w["Burst spacing (s)"]
                 if stats:
                     rows.append(record(scope, chain[:i+1], stats))
         if r["Kind"] == "Periodic":
@@ -108,26 +110,47 @@ def attack_stats(tables):
                     values[prefix + selector + " multiplier"] = mod["Multiplier"]
                 rows.append(record(scope, chain[:j] + ["Modifier " + prefix + selector], values))
     for (owner, _), rows in result.items():
-        if owner == "Spike Factory" or sum(
+        if owner == "Spike Factory":
+            continue
+        unique_main = sum(
             row["name"] == "Main attack" and not row["ability"] and "Interval (s)" in row["stats"]
             for row in rows
-        ) != 1:
-            continue
+        ) == 1
         for row in rows:
             stats = row["stats"]
-            if "Interval (s)" not in stats or row["ability"]:
+            if "Interval (s)" not in stats or row["ability"] or "Burst spacing (s)" in stats:
                 continue
-            # A deliberately narrow benchmark. Never add a triggered explosion,
-            # persistent effect, or ability to the primary hit.
+            primary = unique_main and row["name"] == "Main attack"
+            sentry = owner == "Engineer Monkey" and " / Sentry" in row["path"] and " / AttackModel_Attack_ / " in row["path"]
+            if not (primary or sentry):
+                continue
             linked = [other for other in rows if other["path"].startswith(row["path"] + " / ")
                       and " / Modifier " not in other["path"]]
-            if (len(linked) == 1 and linked[0]["path"].startswith(row["path"] + " / DamageModel_")
-                    and row["name"] == "Main attack" and "Pierce" in stats):
-                rate = linked[0]["stats"]["Damage"] / stats["Interval (s)"]
-                row["benchmark"] = {"single": round(rate, 2), "full": round(rate * stats["Pierce"], 2)}
-                if "Projectiles" in stats:
-                    row["benchmark"].update(volley=round(rate * stats["Projectiles"], 2),
-                                            capacity=round(rate * stats["Projectiles"] * stats["Pierce"], 2))
+            source = row["path"]
+            limit = stats.get("Pierce")
+            if len(linked) != 1:
+                # Use only the primary blast. Never sum fragments, ticks or
+                # nested explosions, or borrow pierce from the carrier.
+                blast = (323193, "Explosion") if sentry else BLASTS.get(owner)
+                if not blast or not (sentry or " / AttackModel_Attack_ / " in source):
+                    continue
+                source += f" / Type {blast[0]} / ProjectileModel_{blast[1]}"
+                limits = [a["stats"]["Child pierce"] for a in linked
+                          if a["path"] == source and "Child pierce" in a["stats"]]
+                if len(limits) != 1:
+                    continue
+                limit = limits[0]
+            hits = [a for a in linked if a["path"].startswith(source + " / DamageModel_")
+                    and "Damage" in a["stats"]]
+            if len(hits) != 1 or not limit:
+                continue
+            rate = hits[0]["stats"]["Damage"] / stats["Interval (s)"]
+            estimate = {"single": round(rate, 2), "full": round(rate * limit, 2),
+                        "blast": source != row["path"]}
+            if "Projectiles" in stats:
+                estimate.update(volley=round(rate * stats["Projectiles"], 2),
+                                capacity=round(rate * stats["Projectiles"] * limit, 2))
+            row["perUnit" if sentry else "benchmark"] = estimate
     return result
 
 
@@ -321,6 +344,6 @@ def analyze(tables):
 
 def signature(builds, main):
     # Ignore IDs, artwork, and editorial text when flagging saved decisions.
-    evidence = [{k: builds[code][k] for k in ("total", "range", "base", "attacks", "notes")}
+    evidence = [{k: builds[code].get(k) for k in ("total", "range", "base", "attacks", "notes", "support", "mk")}
                 for code in builds[main]["options"]]
     return hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()
