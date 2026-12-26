@@ -52,6 +52,17 @@ def discover():
     )
 
 
+def gameplay_bundle(data, prefix):
+    paths = list(data.rglob(prefix + "_assets_all_*.bundle"))
+    full = [p for p in paths if p.parent.name.lower() == "full"]
+    candidates = full or paths
+    if len(candidates) != 1:
+        raise ValueError(
+            f"Expected one {prefix} bundle. Found {len(candidates)}. Use the gameplay ZIP instead."
+        )
+    return candidates[0]
+
+
 def from_unity(source, target):
     """Save the three gameplay bundles and export their model, English and JSON objects."""
     try:
@@ -71,14 +82,7 @@ def from_unity(source, target):
     failures = []
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as z:
         for prefix in ["game_model", "game_data", "localization"]:
-            paths = list(data.rglob(prefix + "_assets_all_*.bundle"))
-            full = [p for p in paths if p.parent.name.lower() == "full"]
-            candidates = full or paths
-            if len(candidates) != 1:
-                raise ValueError(
-                    f"Expected one {prefix} bundle. Found {len(candidates)}. Use the gameplay ZIP instead."
-                )
-            original = candidates[0]
+            original = gameplay_bundle(data, prefix)
             copy = target / original.name
             shutil.copyfile(original, copy)
             if digest(original) != digest(copy):

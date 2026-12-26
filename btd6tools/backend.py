@@ -10,7 +10,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import artwork, profile, sources, sprites
+from . import artwork, mechanics, profile, sources, sprites, updates
 
 
 def dump(obj):
@@ -27,7 +27,11 @@ def prepare(raw, *, refs=None):
     model, loc, rounds = sources.read_gameplay(raw)
     fingerprint = hashlib.sha256(model).hexdigest()
     known = fingerprint == profile.MODEL_HASH
-    tables = profile.decode(model, loc, artwork=refs) if known else {}
+    route_info = {}
+    tower_sets = {}
+    tables = profile.decode(
+        model, loc, artwork=refs, route_info=route_info, tower_sets=tower_sets
+    ) if known else {}
     if known:
         if (
             len(rounds.get("DefaultRoundSet", [])) != 140
@@ -52,6 +56,9 @@ def prepare(raw, *, refs=None):
         for j, g in enumerate(values, 1)
     ]
     tables["English"] = [{"ID": k, "Text": v} for k, v in loc.items()]
+    if known:
+        tables["Mechanics"] = mechanics.analyze(tables, route_info, tower_sets)
+        tables["MechanicsChecks"] = mechanics.validate(tables, loc)
     return fingerprint, known, tables
 
 
@@ -65,6 +72,8 @@ KEYS = {
     "Knowledge": ["ID"],
     "English": ["ID"],
     "Rounds": ["Set", "Round"],
+    "Mechanics": ["Owner", "Build"],
+    "MechanicsChecks": ["Check"],
 }
 
 
@@ -145,6 +154,7 @@ def publish_files(folder, tables, meta):
         {
             **meta,
             "files": files,
+            "mechanicsNotice": mechanics.NOTICE,
             "notice": "Inferred model fields. Open is a compatible mask, not proof of targeting or damage. Review is unresolved.",
         },
     )
@@ -170,8 +180,54 @@ def verify(folder):
     return doc["metadata"]
 
 
+def _mechanics_table(folder):
+    """Read only the checksummed mechanics table for interactive queries."""
+    folder = Path(folder).resolve()
+    manifest = json.loads((folder / "manifest.json").read_bytes())
+    path = folder / "web/Mechanics.json"
+    expected = manifest["checksums"].get("web/Mechanics.json")
+    if not expected or manifest["metadata"]["status"] != "decoded":
+        raise ValueError("This snapshot has no mechanics table. Build a new supported snapshot.")
+    if folder not in path.resolve().parents or sources.digest(path) != expected:
+        raise ValueError("Verification failed for web/Mechanics.json")
+    return manifest["metadata"], json.loads(path.read_bytes())
+
+
+def check(folder, owner, build, target=None, **options):
+    _, rows = _mechanics_table(folder)
+    row = next(
+        (r for r in rows if r["Owner"].casefold() == owner.casefold()
+         and r["Build"] == build.lower()), None
+    )
+    if row is None:
+        raise ValueError(f"Unknown tower build or hero level: {owner} {build}")
+    if target:
+        return {"owner": row["Owner"], "build": row["Build"],
+                **mechanics.evaluate(row, target, explain=True, **options)}
+    return {"owner": row["Owner"], "build": row["Build"],
+            "results": mechanics.summarize(row, **options),
+            "availableAbilities": [{"id": a["id"], "name": a["name"]} for a in row["Abilities"]],
+            "availableKnowledge": row["Knowledge"], "notes": row["Notes"],
+            "notice": mechanics.NOTICE}
+
+
+def audit(folder, observations=None):
+    """Compare externally recorded trials without modifying a snapshot or notes."""
+    meta, rows = _mechanics_table(folder)
+    report = mechanics.audit(rows)
+    report["modelSHA256"] = meta["modelSHA256"]
+    report["mechanicsIssues"] = meta["mechanicsIssues"]
+    if observations is not None:
+        data = json.loads(Path(observations).read_text(encoding="utf-8-sig"))
+        if data.get("modelSHA256") != meta["modelSHA256"]:
+            raise ValueError("Observations belong to a different model")
+        report["observations"] = mechanics.compare_trials(rows, data["trials"])
+    return report
+
+
 def build(
-    source, root, art=None, label=None, *, auto_art=True, progress=lambda message: None
+    source, root, art=None, label=None, *, auto_art=True, progress=lambda message: None,
+    expected_installation=None,
 ):
     """Create a new self-contained snapshot. Never update an existing directory."""
     source = Path(source).resolve()
@@ -184,8 +240,14 @@ def build(
     ):
         export_folder = sources.find_export(source)
     input_dir = export_folder or source
+    direct = source.is_dir() and not export_folder
+    if direct:
+        input_dir = updates.game_data(source).parent
     if input_dir.is_dir() and (input_dir == root or input_dir in root.parents):
         raise ValueError("Store snapshots outside the source tree")
+    installation = updates.fingerprint(source) if direct else None
+    if expected_installation is not None and installation != expected_installation:
+        raise ValueError("Installation changed after the update check. Retry the check.")
     root.mkdir(parents=True, exist_ok=True)
     work = Path(tempfile.mkdtemp(prefix=".building-", dir=root))
     try:
@@ -266,9 +328,12 @@ def build(
                     missing.append("Extended artwork import failed: " + str(exc))
             if missing:
                 write(raw / "art-review.json", missing)
+        if direct and installation != updates.fingerprint(source):
+            raise ValueError("Installation changed during extraction. Retry the build.")
         now = datetime.now(timezone.utc)
         meta = {
             "schema": 1,
+            "installation": installation,
             "created": now.isoformat(),
             "versionLabel": label,
             "modelSHA256": fingerprint,
@@ -279,6 +344,7 @@ def build(
             "archivedImages": archived + (images if art_source == "Unity" else 0),
             "artSource": art_source,
             "artReview": len(missing),
+            "mechanicsIssues": sum(c["Status"] != "Match" for c in tables.get("MechanicsChecks", [])),
             "readIssues": len(json.loads((raw / "issues.json").read_text()))
             if (raw / "issues.json").exists()
             else 0,
@@ -304,6 +370,33 @@ def build(
     except BaseException:
         shutil.rmtree(work, ignore_errors=True)
         raise
+
+
+def check_updates(source, root, baseline=None, *, refresh=False, progress=lambda line: None):
+    """Check installed inputs and optionally publish a new snapshot and sibling report."""
+    prior = Path(baseline) if baseline is not None else updates.latest(root)
+    if prior:
+        verify(prior)
+    report, installation = updates.inspect(source, prior)
+    if not refresh or report["status"] == "unchanged":
+        return report
+    folder, meta = build(source, root, expected_installation=installation, progress=progress)
+    report["snapshot"] = str(folder)
+    report["statusAfterBuild"] = meta["status"]
+    report["artReview"] = meta["artReview"]
+    report["readIssues"] = meta["readIssues"]
+    report["mechanicsIssues"] = meta["mechanicsIssues"]
+    if prior:
+        changes = compare(prior, folder)
+        path = folder.with_suffix(".diff.json")
+        with path.open("x", encoding="utf8") as out:
+            json.dump(changes, out, ensure_ascii=False, indent=2)
+        report["diff"] = str(path)
+        report["summary"] = changes["summary"]
+        report["skipped"] = changes["skipped"]
+    if meta["status"] == "decoded":
+        report["export"] = str(export(folder, folder.with_suffix(".web.zip")))
+    return report
 
 
 def export(folder, target):
@@ -364,10 +457,17 @@ def compare(before, after):
             else:
                 change.update(
                     fields={
-                        k: [v, b[key].get(k)]
-                        for k, v in a[key].items()
-                        if v != b[key].get(k)
+                        k: [a[key].get(k), b[key].get(k)]
+                        for k in sorted(a[key].keys() | b[key].keys())
+                        if k not in a[key] or k not in b[key] or a[key][k] != b[key][k]
                     }
                 )
             result["changes"].append(change)
+    result["summary"] = updates.summarize(result)
+    result["evidence"] = updates.evidence_diff(before, after)
+    result["images"] = updates.image_diff(before, after, result["before"], result["after"])
+    if all(result[side].get("installation") for side in ("before", "after")):
+        result["inputs"] = updates.difference(
+            result["before"]["installation"], result["after"]["installation"]
+        )
     return result

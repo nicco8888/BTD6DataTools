@@ -105,8 +105,9 @@ class ArtworkTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             base = Path(folder)
             game = base / "game"
-            game.mkdir()
+            (game / "BloonsTD6_Data").mkdir(parents=True)
             with (
+                patch("btd6tools.updates.fingerprint", return_value={}),
                 patch("btd6tools.sources.from_unity", side_effect=lambda s, r: (r / "gameplay.zip").touch()),
                 patch("btd6tools.backend.prepare", return_value=("abc", True, {})),
                 patch("btd6tools.sprites.collect", side_effect=towers),

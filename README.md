@@ -1,5 +1,27 @@
 # BTD6DataTools 0.2.0
 
+## Field Guide
+
+After setup, double-click FieldGuide.cmd to open the desktop app in Edge or your default browser. It runs on this PC only. Closing the window stops its heartbeat. The server exits after five idle minutes once background work finishes.
+
+The launcher chooses the newest dated snapshot across C:\Documents\BTD6 Assets\Snapshots and C:\workspace\BTD6-Snapshots. Pin a folder with the command below to keep using the same notes when switching between collections.
+
+```powershell
+.\FieldGuide.cmd --root "C:\workspace\BTD6-Snapshots"
+```
+
+- **Towers** opens on Wizard Monkey. Select a main upgrade and a crosspath to see its extra cost, descriptions and ordinary damage changes. The tree icons always show ordinary attacks. The damage panel can switch to available Village, Knowledge and ability scenarios.
+- **Edit** saves your preferred build, rationale and alternatives by main upgrade in crosspaths.json beside the snapshot folders. Clearing all fields removes the entry. The app does not synchronize with Google Sheets.
+- **Heroes** follows level and skin changes. **Artwork** searches the full WebP collection, including 555 Super Monkey.
+- **Review** shows uncertain ordinary checks. Select a result to inspect damage paths. Only record actual playtests. Observations are saved in a separate observations-<model prefix>.json file and checked against the full model hash. A conflict flags a prediction for review and leaves the model intact.
+- **Snapshots** checks Steam inputs, builds or refreshes snapshots, verifies files, compares earlier snapshots to the active one and exports data. Old or unsupported schemas remain available for inspection through snapshot controls.
+
+**Export offline guide** writes one HTML file with tower and hero views, reduced-size pictures and a copy of your notes. Open it directly in a browser. Export again to include later edits. The CLI only includes notes when supplied explicitly. Use a fresh filename outside the snapshot.
+
+```powershell
+.\.venv\Scripts\python.exe -m btd6tools guide "PATH_TO_SNAPSHOT" "guide.html" --notes "PATH_TO_CROSSPATHS_JSON"
+```
+
 ## Windows quick start
 
 Extract the project into a fresh folder and double-click Build.cmd. You need Python 3.10+ with the Windows py launcher. The first run uses pip and an internet connection to install UnityPy and Pillow in a local .venv. Subsequent runs reuse it. No AssetRipper session, input ZIPs or database server required. Wait for the final output paths before closing the window.
@@ -36,7 +58,33 @@ py -m btd6tools diff "$first" "$second" "$HOME\Downloads\changes.json"
 py -m btd6tools export "$first" "$HOME\Downloads\fresh-export.zip"
 ```
 
-Use actual snapshot directories. New export and diff targets must be unused. Verification checks files against local SHA-256 values for accidental changes. Diff compares keyed entities and reports skipped tables separately. It excludes images and detailed evidence tables. Keep editorial notes and Google Sheets separate.
+Use actual snapshot directories. New export and diff targets must be unused. Verification checks files against local SHA-256 values for accidental changes. Keep editorial notes and Google Sheets separate.
+
+## Checking for game updates
+
+After the initial Build.cmd run, double-click Update.cmd to check the installed Steam files and create a fresh snapshot only when needed. This is an on-demand check. It does not download Steam patches or run a background process.
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+& $py -m btd6tools updates
+& $py -m btd6tools updates --refresh
+& $py -m btd6tools updates --root 'C:\workspace\BTD6-Snapshots' --refresh
+```
+
+Without --refresh the command only inspects inputs and prints JSON. It verifies the most recent direct Steam snapshot under --root. Pass an explicit snapshot directory after updates to compare against a specific run. Use --source for a nonstandard Steam game folder. The update command never falls back to an old gameplay export.
+
+The check reads the Steam build ID when available, fingerprints the three gameplay bundles, three artwork bundle groups and Addressables catalog, and checks the model inside the model bundle. It ignores timestamps and bundle filename changes when contents match. The optional Steam ID is reported separately from model support.
+
+| Status | What --refresh does |
+| --- | --- |
+| initial | Creates the first direct snapshot in this root. |
+| incomplete-baseline | Preserves the old snapshot and creates a baseline with artwork fingerprints. |
+| unchanged | Writes nothing. Use build to force a new analysis after changing the tool itself. |
+| changed | Creates a separate snapshot and a sibling .diff.json report, plus a .web.zip for a supported model. |
+
+An unsupported model exits 2. A refresh preserves readable inputs and withholds the website ZIP. If inputs change during extraction, the build stops without publishing the inconsistent snapshot. Older snapshots cannot establish whether artwork inputs changed. Check the uncompared and missing lists in the report.
+
+Diff compares keyed tables and reports skipped tables separately. The summary includes per-table counts and transitions in base mechanics predictions. The images section compares website WebP hashes and suppresses removal claims for incomplete or mismatched collections. The evidence section compares repeated weapon, damage, ability, support and freeplay records by content, excluding numeric object IDs and offsets. A new decoder or an analysis change can alter the report without a game patch. Check the input fingerprints before attributing differences to Steam.
 
 ## Inputs and artwork
 
@@ -101,9 +149,61 @@ WHERE "Tower" = 'Dart Monkey' ORDER BY "Build";
 
 The decoder supports only the supplied sim_model.bin fingerprint starting 8f84ef5e73. Model offsets, links, prices and masks are inferred. Open means a candidate damage path passed a mask check. Blocked means the reviewed paths were filtered. Review means insufficient evidence. None guarantee in-game behavior. Timing, activated effects, buffs and Monkey Knowledge can change outcomes. Keep these fields separate from approved website flags, viable alternatives and best-crosspath recommendations. The 1,742 records include variants. Counts are regression checks, not proof of all mechanics.
 
+## Checking damage and targeting
+
+New supported builds include Mechanics.json and MechanicsChecks.json in the web package and matching SQLite tables. A gameplay-only build also works. Older snapshots remain readable with verify and diff. Rebuild from an older snapshot's raw/gameplay.zip to add the mechanics tables without reading Steam.
+
+```powershell
+$py = '.\.venv\Scripts\python.exe'
+$snapshot = 'C:\path\to\snapshot'
+& $py -m btd6tools audit $snapshot
+& $py -m btd6tools check $snapshot 'Wizard Monkey' 1-2-0
+& $py -m btd6tools check $snapshot 'Dart Monkey' 4-0-2 DDT
+& $py -m btd6tools check $snapshot 'Bomb Shooter' 0-0-2 DDT --village radar
+& $py -m btd6tools check $snapshot 'Super Monkey' 3-0-2 Purple --knowledge StrikeDownTheFalse
+& $py -m btd6tools check $snapshot 'Quincy' 10 Lead --camo
+```
+
+Omit the target for a summary, available ability IDs and applicable Knowledge. Supply a target for path-level reasons. Choices are Red, Camo, Lead, Black, White, Zebra, Purple, Frozen, Glass and DDT. Camo and Frozen alone use an otherwise ordinary target. Combine --camo and --frozen with any target to test masks. This does not establish whether that status combination is attainable.
+
+| Result | Meaning |
+| --- | --- |
+| Pass | At least one positive damage path clears the modeled checks. |
+| Blocked | Every recorded positive path fails a required immunity or Camo check. |
+| Review | There is no usable path or a remaining path depends on unresolved filters or effects. |
+
+Read Mechanics by Owner and Build. A hero's Build is its level as a string. Base covers non-ability paths. Each Paths entry retains the effect ID, target and collision screens, effective Camo rule, other filter IDs, raw mask and optional ability ID. Join to FilterEvidence by owner, build or level, scope and effect ID. The older candidateFilters in builds.json remain unchanged for comparison.
+
+- DDT requires Camo access and compatibility with both Lead and Black on one path. Zebra requires Black and White compatibility on one path. A Spike Factory pile can make contact without granting the tower Camo vision. The Wizard's Wall of Fire note uses a targeting behavior present on Guided Magic crosspaths.
+- Support shows changes under --village radar or --village mib assuming the tower receives the buff. The MIB scenario includes Radar and clears standard immunity bits. Glass, extra targeting restrictions, Paragon support and degree scaling are outside that assumption.
+- KnowledgeChanges records differences under HardTacks, HotMagic and StrikeDownTheFalse. Repeat --knowledge to combine applicable modifiers. The model's tower class determines HotMagic eligibility. The scenarios assume the selected Knowledge is enabled.
+- --ability ID isolates linked damage. Turbo Charge and Perma Charge reuse the ordinary attack while active. BionicAugmentation is modeled only during those activations. Other transformations, summoned units, buff stacking, timing, line of sight, attack uptime and special targeting restrictions can require playtesting. A pass does not guarantee a kill or any particular damage total.
+
+### Interpreting conditional attacks
+
+Paths expose trigger blocks, filter types, excluded tags, assumptions and unresolved reasons. A primary blast is recognized by its owner, attack, projectile and creation behavior. Unrecognized secondary effects remain under review. Examples of scoped assumptions include a clear shot for Sniper, a surfaced Sub firing within its own radius, a Mortar shell landing on target and Corrosive Glue sticking long enough to tick on a fresh target. The checks describe possible damage under those conditions. They do not model reliability, crowd density or firing schedules.
+
+The audit groups remaining Review results by cause. Several reasons can apply to one target. An absent ordinary damage path can indicate support, economy, an ability-only effect or incomplete decoding.
+
+### Recording independent observations
+
+MechanicsChecks compares the decoded property masks, classes, targeting links and selected descriptions against expected values. It checks consistency within the installed data. Keep actual playtests outside the snapshot and version them using the full modelSHA256 printed by audit. The following is an illustrative input format.
+
+```json
+{
+  "modelSHA256": "replace with the complete hash from audit",
+  "trials": [
+    {"owner": "Dart Monkey", "build": "4-0-2", "target": "DDT", "damage": true},
+    {"owner": "Bomb Shooter", "build": "0-0-2", "target": "DDT", "options": {"village": "radar"}, "damage": false}
+  ]
+}
+```
+
+Use `py -m btd6tools audit "$snapshot" --observations trials.json`. Record whether the specified layer took damage, using an isolated tower and the named conditions. Options accept camo and frozen booleans, a knowledge array, a village setting and a numeric ability ID. The report identifies each trial by one-based position as Match, Conflict or Review. It leaves predictions, observations and editorial decisions separate.
+
 ## Development
 
-The included local Git repository has no remote. Use git status and git log to inspect it. The backend module exposes build, verify, compare and export for later GUI use. The CLI handles paths, messages and exit codes. sources.py handles input formats. profile.py isolates the binary layout. For a new model, add a separately tested decoder and matching validation counts before enabling export. Never replace the fingerprint alone.
+The backend module exposes build, verify, compare and export to the CLI and desktop app. desktop.py handles local sessions and guide.py assembles both views using the shared UI files. sources.py handles input formats. profile.py isolates the binary layout. For a new model, add a separately tested decoder and matching validation counts before enabling export. Never replace the fingerprint alone.
 
 ```powershell
 py -m unittest discover -s tests -v

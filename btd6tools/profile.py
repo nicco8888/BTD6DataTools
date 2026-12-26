@@ -12,7 +12,7 @@ import struct
 MODEL_HASH = "8f84ef5e734ceae46062a183cb45b65fa0a89cd8ff4c473c7a150aaef0d106a7"
 
 
-def decode(b: bytes, loc: dict[str, str], *, artwork=None) -> dict:
+def decode(b: bytes, loc: dict[str, str], *, artwork=None, route_info=None, tower_sets=None) -> dict:
     """Return record tables without accessing files or modifying user data."""
     if hashlib.sha256(b).hexdigest() != MODEL_HASH:
         raise ValueError("Unsupported model fingerprint")
@@ -606,6 +606,18 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None) -> dict:
 
     candidates = collections.defaultdict(list)
     filterrows = []
+    excluded = {}
+    if route_info is not None:
+        # FilterOutTagModel stores a nullable tag and a secondary selector.
+        # Only use the common selector. Keep other forms for review.
+        _, count, cursor, boundary = blocks[319218]
+        for ident in range(319218, 319218 + count):
+            tag, cursor = nullable(cursor)
+            if tag and i(cursor) == 18356:
+                excluded[ident] = tag
+            cursor += 4
+        if cursor != boundary:
+            raise ValueError("FilterOutTagModel boundary mismatch")
     for (
         owner,
         code,
@@ -623,6 +635,26 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None) -> dict:
         path = list(map(int, chain.split(" / ")))
         if dmg <= 0:
             continue
+        if route_info is not None:
+            # Retain restrictions the original Camo-only screen cannot interpret.
+            extra = set()
+            attack = None
+            for x in path:
+                if block(x) in (221718, 349193):
+                    attack = x
+                for y in kids(x):
+                    if block(y) in (287130, 266643):
+                        extra.update(z for z in kids(y) if block(z) != 243405)
+            route_info[owner, code, scope, path[-1]] = {
+                "filters": sorted(extra),
+                "filterTypes": {str(z): block(z) for z in sorted(extra)},
+                "excluded": {str(z): excluded[z] for z in sorted(extra) if z in excluded},
+                "triggers": [block(z) for z in path if block(z) in (323193, 296290, 352970)],
+                "attack": names[attack] if attack is not None else "",
+                "wallTarget": attack is not None
+                and "Wall of Fire" in names[attack]
+                and any(block(x) == 351923 for x in kids(attack)),
+            }
         states = status(path, mask)
         filterrows.append(
             [owner, code, scope, path[-1], effect, *check_filters(path), *states]
@@ -665,6 +697,8 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None) -> dict:
         name = names[obj]
         if name in ids and ids[name] == obj:
             bases[name] = (int(f(p)), round(f(p + 4), 5), i(p + 10))
+            if tower_sets is not None:
+                tower_sets[name] = i(p + 18)
         q = p + 24
         for _ in range(4):
             _, q = string(q)

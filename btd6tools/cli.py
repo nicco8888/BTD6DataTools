@@ -6,7 +6,7 @@ import os
 import sys
 from pathlib import Path
 
-from . import backend, sources
+from . import backend, mechanics, sources
 
 DEFAULT = (
     Path(r"C:\Documents\BTD6 Assets\Snapshots")
@@ -31,6 +31,30 @@ def main(argv=None):
     for v in (b, cmds.add_parser("list", help="List saved snapshots")):
         v.add_argument("--root", type=Path, default=DEFAULT)
     cmds.add_parser("detect", help="Locate Steam installation")
+    desktop = cmds.add_parser("desktop", help="Launch the local BTD6 Field Guide")
+    desktop.add_argument("--root", type=Path, help="Folder containing snapshots")
+    guide = cmds.add_parser("guide", help="Export a self-contained HTML guide")
+    guide.add_argument("snapshot", type=Path)
+    guide.add_argument("output", type=Path)
+    guide.add_argument("--notes", type=Path, help="Include a local crosspaths.json file")
+    update = cmds.add_parser("updates", help="Check Steam inputs against a previous snapshot")
+    update.add_argument("snapshot", nargs="?", type=Path, help="Default: latest direct build under root")
+    update.add_argument("--source", type=Path, help="Steam game folder")
+    update.add_argument("--root", type=Path, default=DEFAULT)
+    update.add_argument("--refresh", action="store_true", help="Build only for a change or missing baseline")
+    audit = cmds.add_parser("audit", help="Summarize mechanics and compare optional playtests")
+    audit.add_argument("snapshot", type=Path)
+    audit.add_argument("--observations", type=Path, help="Separate JSON file of in-game trials")
+    check = cmds.add_parser("check", help="Screen one tower build or hero level against bloon properties")
+    check.add_argument("snapshot", type=Path)
+    check.add_argument("owner", help="Tower or hero name from the snapshot")
+    check.add_argument("build", help="Build code, paragon or hero level")
+    check.add_argument("target", nargs="?", choices=mechanics.TARGETS)
+    check.add_argument("--camo", action="store_true")
+    check.add_argument("--frozen", action="store_true")
+    check.add_argument("--village", choices=["radar", "mib"])
+    check.add_argument("--knowledge", action="append", choices=mechanics.KNOWLEDGE, default=[])
+    check.add_argument("--ability", type=int, help="Isolate one ability by model ID")
     for op in ["verify", "export"]:
         cmd = cmds.add_parser(op)
         cmd.add_argument("snapshot", type=Path)
@@ -44,6 +68,32 @@ def main(argv=None):
     try:
         if args.cmd == "detect":
             print(sources.discover())
+        elif args.cmd == "desktop":
+            from . import desktop
+
+            return desktop.main(args.root)
+        elif args.cmd == "guide":
+            from . import guide
+
+            notes = json.loads(args.notes.read_bytes()) if args.notes else {}
+            print(guide.export(args.snapshot, args.output, notes))
+        elif args.cmd == "updates":
+            report = backend.check_updates(
+                args.source or sources.discover(), args.root, args.snapshot,
+                refresh=args.refresh, progress=lambda msg: print(msg, file=sys.stderr, flush=True),
+            )
+            print(json.dumps(report, indent=2))
+            if not report["supported"]:
+                return 2
+        elif args.cmd == "audit":
+            print(json.dumps(backend.audit(args.snapshot, args.observations), indent=2))
+        elif args.cmd == "check":
+            result = backend.check(
+                args.snapshot, args.owner, args.build, args.target, camo=args.camo,
+                frozen=args.frozen, village=args.village, knowledge=args.knowledge,
+                ability=args.ability,
+            )
+            print(json.dumps(result, indent=2))
         elif args.cmd == "build":
             source = args.source
             if source is None:
@@ -67,6 +117,8 @@ def main(argv=None):
             )
             print("Snapshot:", path)
             print("Records:", meta["counts"])
+            if meta["mechanicsIssues"]:
+                print("Mechanics checks need review. See web/MechanicsChecks.json")
             print("Artwork:", meta["images"])
             if meta["archivedImages"]:
                 print(
