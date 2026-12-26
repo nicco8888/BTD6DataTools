@@ -14,7 +14,7 @@ const btn=(text,action,value="",cls="")=>'<button class="'+cls+'" data-act="'+ac
 const option=(value,label,current)=>'<option value="'+esc(value)+'" '+(value===current?"selected":"")+'>'+esc(label)+'</option>';
 const img=(p,cls="",alt="")=>p?'<img draggable="false" class="'+cls+'" alt="'+esc(alt)+'" src="'+esc(local?"img/"+p:D.images[p])+'">':'<span class="placeholder '+cls+'">◇</span>';
 const metric=(title,value,cls="")=>'<div class="metric"><small>'+esc(title)+'</small><strong class="'+cls+'">'+esc(value)+'</strong></div>';
-const legend='<div class="legend">'+["Pass","Blocked","Review"].map(k=>tag(k,k)).join("")+'</div>';
+const legend='<div class="legend">'+["Pass","Blocked","Conditional","Supported","Review"].map(k=>tag(k,k)).join("")+'</div>';
 const date=s=>new Date(s).toLocaleString(undefined,{dateStyle:"medium",timeStyle:"short"});
 const modal=$("modal");
 function toast(text){clearTimeout(toastId);$("toast").textContent=text;toastId=setTimeout(()=>$("toast").textContent="",5000)}
@@ -61,7 +61,7 @@ function property(k,state){
  return '<span class="property '+state+'" title="'+k+' · '+state+'">'+icon+'</span>';
 }
 function symbols(row){
- return '<div class="symbols">'+props.map(k=>property(k,row.base[k])).join("")+'</div>';
+ return '<div class="symbols">'+props.map(k=>property(k,row.capabilities?.[k]||row.base[k])).join("")+'</div>';
 }
 function node(k,cls=""){
  const r=D.towers[tower].builds[k];
@@ -84,7 +84,7 @@ function detail(){
  '<div class="tools">'+legend+btn("Reset","reset")+'</div></div>'+
  '<div class="scroll" id="treeScroll"><div class="tree '+(paragon?"":"noend")+'">'+node("0-0-0","anchor")+
  D.codes.map((k,i)=>node(k,!paragon&&i%5===4?"stop":"")).join("")+node("paragon","anchor end")+'</div></div>'+
- '<div class="key">'+props.map(k=>'<span>'+img(D.icons[k],"orb")+k+'</span>').join("")+'<small>Ordinary attacks · Red slash = blocked · Gold underline = review</small></div>'+
+ '<div class="key">'+props.map(k=>'<span>'+img(D.icons[k],"orb")+k+'</span>').join("")+'<small>Ordinary capabilities · Red slash = blocked alone · Orange = conditional · Blue = supported · Gold = review</small></div>'+
  '<div class="columns"><section class="panel"><div class="bar"><div><div class="eyebrow">Selected build</div><h2>'+esc(primary.name)+'</h2></div>'+tag(build,'badge mono')+'</div>'+
  '<div class="row">'+tag(money(selectedCost),'price')+tag(code==="paragon"?"upgrade only":"estimated total","muted")+tag("Range "+(r.range??"—"),"chip")+'</div>'+
  '<p class="subtitle">'+esc(primary.desc)+'</p>'+
@@ -121,7 +121,7 @@ function currentPlan(primary){
  return planCrosspath(D.towers[tower].builds,code,context,objective,spending===""?Infinity:Number(spending));
 }
 function suggestions(primary,manual){
- const {pick,alt,skip,choices}=currentPlan(primary);
+ const {pick,alt,skip,choices,conditional,supported}=currentPlan(primary);
  const scenario=scenarios(primary)[mode]?.[0];
  const context=mode in primary.support||mode in primary.mk?scenario:"Ordinary attacks";
  const card=(label,r)=>r?'<div class="pick">'+btn(r.build,"cross",r.build,"mono "+(build===r.build?"selected":""))+
@@ -134,7 +134,7 @@ function suggestions(primary,manual){
   '<label>Extra budget <input id="budget" type="number" min="0" step="1" placeholder="Any" style="width:7em" value="'+esc(spending)+'"></label></div>'+
   '<p class="tip">Using '+esc(context)+'. General picks weigh coverage, attack gains and utility against price. Ability and triggered scenarios are excluded.</p>'+
   (pick?card(objective?"Lowest cost":"General pick",pick):'<b>Save your cash</b>')+card("Other path",alt)+
-  (skip?'<p class="note">'+esc(skip)+'</p>':"");
+  (skip?'<p class="note">'+esc(skip)+'</p>':"")+card("Conditional option",conditional)+card("With support",supported);
  const rows=primary.effects.map(e=>{
   const picks=choices.filter(c=>c.build===e.build);
   if(!picks.length)return "";
@@ -202,9 +202,9 @@ function results(r){
  (r.income?'<p class="price">'+money(r.income)+' base income per round</p>':"")+
  (page==="Heroes"?r.notes.map(n=>'<div class="note">'+esc(n)+'</div>').join(""):"")+
  '<div class="targets">'+D.targets.map(k=>{
- const state=modes[mode][1][k],icon=property(k,state);
+ const state=mode==="base"?(r.capabilities?.[k]||r.base[k]):modes[mode][1][k],icon=property(k,state);
  return '<button class="target" data-act="explain" data-val="'+k+'">'+icon+esc(k)+tag(state,state)+'</button>';
- }).join("")+'</div><p class="tip">Pass means one damage path clears the modeled checks. Review marks uncertain or missing evidence. '+(local?"Select a property to inspect attacks or log a playtest.":"Predictions are not confirmed playtests.")+'</p></section>';
+ }).join("")+'</div><p class="tip">Conditional requires the stated effect. Supported requires a modeled buff. Review means insufficient evidence. '+(local?"Select a property to inspect attacks or log a playtest.":"Predictions are not confirmed playtests.")+'</p></section>';
 }
 function bindMode(){$("mode").onchange=()=>{mode=$("mode").value;detail()}}
 function heroDetail(){
@@ -236,15 +236,21 @@ function verificationTip(req,paths){
 }
 async function explain(target){
  const {req,scenario,result}=query(target);
+ const r=page==="Towers"?D.towers[tower].builds[build]:D.heroes[hero].levels[level];
+ const status=mode==="base"?(r.capabilities?.[target]||result):result;
  let body='<p class="subtitle">'+esc(req.owner+" · "+req.build+" · "+scenario)+'</p>';
+ if(status==="Conditional")body+='<div class="note Conditional"><b>Required condition</b><p>'+esc((r.targetConditions?.[target]||r.conditions).join(" or "))+'.</p></div>';
+ if(status==="Supported")body+='<div class="note Supported"><b>Available support</b><p>'+esc(Object.entries({...r.support,...r.mk}).filter(([k,d])=>d[target]==="Pass").map(([k])=>({radar:"Radar Scanner",mib:"MIB"}[k]||k)).join(", "))+'</p></div>';
+ const refs=[...(r.references||[]),...(status==="Review"?(r.reviewReferences||[]):[])];
+ if(refs.length)body+='<details class="panel"><summary>Build evidence and references</summary>'+refs.map(e=>'<p><a href="'+esc(e.url)+'" target="_blank" rel="noopener noreferrer">'+esc(e.title)+'</a> · '+esc(e.claim)+'<br><small>'+esc(e.version)+' · '+esc(e.confidence)+'</small></p>').join("")+'</details>';
  if(local){
   const detail=await api("explain",req);
   body+=detail.notes.map(n=>'<p class="note">'+esc(n)+'</p>').join("");
-  if(result==="Review")body+=verificationTip(req,detail.paths);
+  if(status==="Review")body+=verificationTip(req,detail.paths);
   body+=detail.paths.map(p=>'<div class="panel"><div class="bar"><b>'+esc(p.attack.replace(/^Attack(AirUnit)?Model_/,"").replaceAll("_"," ")||"Indirect effect")+'</b>'+tag(p.result,p.result)+'</div><small>Effect '+p.effect+' · Mask '+p.mask+' · '+esc(p.reason)+'</small><p class="tip">'+esc((p.assumptions||[]).join(" · "))+'</p></div>').join("")||'<p>No positive damage path found for this scenario.</p>';
   body+='<h3>Record an in-game observation</h3><p class="subtitle">Only record damage you observed on this layer with these exact settings.</p><div class="tools">'+btn("Damage observed","trial",target+"|yes")+btn("No damage","trial",target+"|no")+'</div>';
- }else body+=esc({Pass:"This build passes the modeled checks under the stated conditions.",Blocked:"No eligible damage in this scenario.",Review:"A required interaction or damage path needs verification."}[result]);
- show(target+" · "+result,body);
+ }else body+=esc({Pass:"This build passes the modeled checks under the stated conditions.",Blocked:"No eligible damage in this scenario.",Conditional:"The documented condition clears the modeled checks; triggering it remains necessary.",Supported:"Without the listed support, the modeled attack is blocked.",Review:"A required interaction or damage path needs verification."}[status]);
+ show(target+" · "+status,body);
 }
 
 function gallery(){
@@ -276,7 +282,7 @@ async function review(){
  const a=await api("audit");if($("report")!==report)return;
  $("target").onchange=$("scope").onchange=$("untested").onchange=()=>queue(a);
  queue(a);
- $("report").innerHTML='<div class="metrics">'+Object.entries(a.baseTotals).map(([k,v])=>metric(k,v.toLocaleString(),k)).join("")+metric("Observations",a.trials.length)+metric("Conflicts",a.trials.filter(t=>t.status==="Conflict").length)+'</div>'+
+ $("report").innerHTML='<div class="metrics">'+Object.entries(a.capabilityTotals||a.baseTotals).map(([k,v])=>metric(k,v.toLocaleString(),k)).join("")+metric("Observations",a.trials.length)+metric("Conflicts",a.trials.filter(t=>t.status==="Conflict").length)+'</div>'+
  '<details class="panel"><summary>Review reasons and trial results</summary><p class="tip">'+esc(a.reviewCounting)+'</p>'+Object.entries(a.reviewReasons).map(([k,v])=>'<p>'+v+' · '+esc(k)+'</p>').join("")+'<pre>'+esc(JSON.stringify(a.trials,null,2))+'</pre></details>';
  }catch(e){toast(e.message)}
 }
@@ -284,7 +290,7 @@ function queue(a){
  const target=$("target").value,scope=$("scope").value,hide=$("untested").checked;
  const observed=new Set(a.trials.filter(t=>!Object.keys(t.options||{}).length).map(t=>[t.owner,t.build,t.target].join("|")));
  let count=0;
- const groups=a.reviewGroups.filter(g=>(!scope||scope===g.owner)&&(!target||target===g.target)).map(g=>{
+ const groups=(a.unresolvedGroups||a.reviewGroups).filter(g=>(!scope||scope===g.owner)&&(!target||target===g.target)).map(g=>{
   const items=g.builds.map(k=>{
    const id=[g.owner,k,g.target].join("|"),seen=observed.has(id);
    if(hide&&seen)return "";
@@ -295,7 +301,7 @@ function queue(a){
   const attacks=g.attacks.map(n=>n.replace(/^Attack(AirUnit)?Model_/,"").replaceAll("_"," ").trim()).join(", ");
   return '<section class="panel"><h3>'+esc(g.owner+" · "+g.target)+'</h3><p class="tip">'+esc([attacks,...g.reasons].filter(Boolean).join(" · "))+'</p><div class="tools">'+items+'</div></section>';
  }).filter(Boolean);
- $("queue").innerHTML='<p class="subtitle">'+count+' checks in '+groups.length+' groups with shared evidence. Each observation applies only to the selected build and conditions.</p>'+groups.join("");
+ $("queue").innerHTML='<p class="subtitle">'+count+' unresolved checks in '+groups.length+' groups with shared evidence. Each observation applies only to the selected build and conditions.</p>'+groups.join("");
 }
 function snapshots(){
  $("main").innerHTML='<div class="bar"><h1>Snapshots</h1><div class="tools">'+btn("Check Steam","job","check")+btn("Refresh if changed","job","update")+btn("New build","job","build","primary")+'</div></div><p class="subtitle">'+esc(D.root)+'</p>'+

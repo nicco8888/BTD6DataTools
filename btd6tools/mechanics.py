@@ -1,6 +1,7 @@
 """Version-scoped damage screening. Never promote computed results to playtests."""
 
 from collections import Counter, defaultdict
+from . import references
 
 # The properties are simultaneous requirements on one positive damage path.
 TARGETS = {
@@ -16,7 +17,8 @@ KNOWLEDGE = {
 }
 NOTICE = (
     "Pass means a damage path clears the modeled checks. Blocked applies only "
-    "to the recorded paths. Review means missing or conditional evidence. "
+    "to the recorded paths. Conditional means a documented effect must already be active. "
+    "Supported means a modeled buff changes a blocked check to Pass. Review means missing evidence. "
     "These results do not establish in-game performance."
 )
 
@@ -85,6 +87,27 @@ def restrictions(row, info, active):
     code = row["Build or level"]
     indirect = not info["attack"]
     if not active:
+        if owner == "Monkey Sub" and "PreEmptiveStrikeProjectile" in row["Reference chain"] and info.get("moabOnly"):
+            assumed[313561] = "automatic entrance missile reaches its target"
+            assumed[327821] = "automatic entrance missile"
+            assumed[318825] = "MOAB-class entrance missile"
+            if " / ProjectileModel_TargetDamage / DamageModel_" in row["Reference chain"]:
+                indirect = False
+                blast = True
+        if owner == "Monkey Buccaneer" and code == "paragon" and info["attack"].startswith("AttackModel_Turret"):
+            assumed[348392] = "target within the firing arc of a ship turret"
+            blast = projectiles == ["ProjectileModel_Projectile", "ProjectileModel_Explosion"] and info["triggers"] == [323193]
+        if owner == "Monkey Buccaneer" and code == "paragon" and "BuccaneerParagonPlane" in chain and info["attack"] == "AttackModel_Attack_":
+            blast = True
+            notes.append("deployed aircraft reaches the target")
+        if owner == "Engineer Monkey" and "SentryParagon" in chain and info["attack"] == "AttackModel_Attack_" and len(projectiles) == 2:
+            blast = True
+            notes.append("deployed sentry reaches the target")
+        if owner == "Ice Monkey" and "Ice:Regular:Shards" in chain:
+            assumed[334573] = "fresh carrier without existing Brittle"
+            assumed[334675] = "eligible carrier freezes before popping"
+        if owner in ("Monkey Ace", "Monkey Buccaneer") and "Anti-MoabMissile" in info["attack"] and info.get("moabOnly") and set(info["filterTypes"].values()) == {318825}:
+            assumed[318825] = "missile launches against MOAB-class targets"
         if (owner == "Sniper Monkey" and code == "paragon"
                 and info["attack"] == "AttackModel_Attack_SniperParagonAttack"
                 and projectiles == ["ProjectileModel_Projectile"]):
@@ -200,6 +223,53 @@ def path_record(row, evidence, info, ability_ids):
             uncertain |= mask & ~row["Blocked mask"]
     chain_text = row["Reference chain"]
     condition = None
+    refs = []
+    moab_only = False
+    if not abilities:
+        if owner in ("Monkey Ace", "Monkey Buccaneer") and "Anti-MoabMissile" in info["attack"] and info.get("moabImpact"):
+            moab_only = True
+            assumptions.append("MOAB-class filter on the explosion itself")
+        if owner == "AdmiralBrickell" and info["attack"] == "AttackModel_AttackSeaMine_" and " / ProjectileModel_SeaMineSeeking / DamageModel_SeaMineSeeking_" in chain_text and set(info["filterTypes"].values()) == {313561}:
+            # The seeking object's hit differs from the later explosion.
+            # Keep it conditional even with confirmed mine detection.
+            condition = "a deployed sea mine's seeking projectile makes contact with the target"
+        if owner == "Monkey Village" and row["Build or level"][0] == "5" and chain_text.endswith(" / ProjectileModel_Projectile / DamageModel_Projectile_") and camo == "Review" and not info["filters"]:
+            camo, reason = "Open", "Primary Expertise ballista's own detection"
+            refs.append("village")
+        if owner == "Sniper Monkey" and row["Build or level"] == "paragon" and info["attack"] == "AttackModel_Attack_SniperParagonAttack" and chain_text.endswith(" / ProjectileModel_Projectile / DamageModel_Projectile_") and camo == "Review":
+            camo, reason = "Open", "S.P.I.D.E.R. main shot detection"
+            refs.append("sniper")
+        if owner == "AdmiralBrickell" and int(row["Build or level"]) >= 7 and info["attack"] == "AttackModel_AttackSeaMine_" and camo == "Review":
+            camo, reason = "Open", "level 7 mine detection"
+            refs.append("brickell")
+        if owner == "Monkey Sub" and "PreEmptiveStrikeProjectile" in chain_text and info.get("moabOnly"):
+            if chain_text.endswith(" / ProjectileModel_TargetDamage / DamageModel_TargetDamage_"):
+                camo, reason = "Open", "automatic MOAB entrance missile bypasses detection"
+                moab_only = True
+                refs.append("sub")
+        if owner == "Monkey Buccaneer" and row["Build or level"] == "paragon" and info["attack"].startswith("AttackModel_Turret") and not reasons:
+            if camo == "Review":
+                camo, reason = "Open", "Navarch turret detection"
+            refs.append("navarch")
+        if owner == "Silas" and "SilasIceFragmentsModel_IceFragments" in chain_text:
+            condition = "an Ice Monkey in Silas's range attacks and its granted fragment reaches the target"
+            refs.append("silas")
+        if owner == "Corvus" and " / Trample / ProjectileModel_Trample / " in chain_text:
+            condition = "Trample is manually cast and crosses the target"
+            refs.append("corvus")
+        if owner == "Ice Monkey" and "Ice:Regular:Shards" in chain_text and reasons == ["secondary projectile"]:
+            condition = "an eligible frozen Bloon pops and its shard reaches a nearby target"
+        if owner == "Desperado" and "DesertPhantomFireExplode" in chain_text and reasons == ["secondary projectile"]:
+            condition = "a shrapnel-marked Bloon triggers the chain explosion near the target"
+        if owner == "Boomerang Monkey" and "Dot:BoomerangMoabRicochet" in chain_text:
+            condition = "a MOAB-class target has received Glaive Lord's tearing effect"
+            moab_only = True
+        if owner == "Sauda" and "BloonModel_Bleed" in chain_text and reasons == ["dependent periodic damage"]:
+            condition = "Sauda has already applied bleed and a tick occurs"
+        if owner == "Wizard Monkey" and "Attack Dragon's Breath" in chain_text and reasons == ["dependent periodic damage"]:
+            condition = "Dragon's Breath has already applied burn and a tick occurs"
+        if owner == "Corvus" and "ProjectileModel_Lightning" in chain_text and reasons == ["secondary projectile"]:
+            condition = "the spirit's projectile exhausts its pierce and creates lightning near the target"
     if not abilities and reasons == ["dependent periodic damage"]:
         if owner == "Mortar Monkey" and chain_text.endswith(" / Dot:Mortar"):
             condition = "Burny Stuff has already applied and ticks on the target"
@@ -226,6 +296,7 @@ def path_record(row, evidence, info, ability_ids):
         "excludedTags": sorted(set(info["excluded"].values())),
         "review": reasons, "assumptions": assumptions,
         "uncertainMask": uncertain, "condition": condition,
+        "moabOnly": moab_only, "references": references.evidence(refs),
         "wallTarget": info["wallTarget"],
         "requiresThawed": 334675 in info["filterTypes"].values() and owner == "Ice Monkey",
         "shred": owner == "Bloonscrapper" and "ProjectileModel_ShredHitProjectile" in row["Reference chain"],
@@ -236,6 +307,8 @@ def screen(path, mask, camo, remove=0, detection=False, target=None):
     tags = {"DDT": {"Ddt", "Moabs"}, "Camo": {"Red"}, "Frozen": {"Red"},
             "Zebra": {"Zebra", "Ice"}, "White": {"White", "Ice"}}
     excluded = set(path.get("excludedTags", []))
+    if path.get("moabOnly") and target != "DDT":
+        return "Blocked", "attack requires a MOAB-class target"
     if path.get("requiresThawed") and mask & 16:
         return "Blocked", "already frozen, requires Re-Freeze"
     if "ReactorDamage" in excluded and "submerged" in path["camoBasis"]:
@@ -350,6 +423,18 @@ def analyze(tables, route_info, tower_sets):
         raise ValueError("Ambiguous filter evidence")
     links = defaultdict(dict)
     cooldowns = {}
+    # Local descriptions corroborate the level-specific scope of these rules.
+    # This decoder is already guarded by the exact model fingerprint.
+    descriptions = {(r["Hero"], r["Level"]): r["Description"].lower() for r in tables["Heroes"]}
+    for key, words in {
+        ("AdmiralBrickell", 7): ("camo", "detection"),
+        ("AdmiralBrickell", 15): ("black", "sea mines"),
+        ("Silas", 2): ("ice monkeys", "fragment"),
+        ("Corvus", 4): ("trample",),
+        ("Sauda", 9): ("bleed", "damage over time"),
+    }.items():
+        if not all(word in descriptions.get(key, "") for word in words):
+            raise ValueError("Local description no longer corroborates " + str(key))
     for a in tables["AbilityLinks"]:
         links[a["Owner"], a["Build or level"]][a["ID"]] = a["Ability"]
         cooldowns[a["ID"]] = a.get("Cooldown field")
@@ -412,6 +497,7 @@ def analyze(tables, route_info, tower_sets):
             k: changes(row, knowledge=[k]) for k in row["Knowledge"]
             if k != "BionicAugmentation"
         }
+        row["Capabilities"] = capabilities(row)
         for ability in row["Abilities"]:
             ability["results"] = summarize(row, ability=ability["id"])
             if "BionicAugmentation" in row["Knowledge"]:
@@ -428,10 +514,32 @@ def changes(row, **options):
     return {k: v for k, v in summarize(row, **options).items() if v != row["Base"][k]}
 
 
+def capabilities(row):
+    """Classify ordinary, conditional, supported and unresolved checks.
+
+    Preserve the original three-state screening for trials and comparisons.
+    A supported check must be known blocked in the absence of support.
+    """
+    result = dict(row["Base"])
+    for k, state in result.items():
+        if state == "Review" and row.get("Triggered", {}).get(k) == "Pass":
+            result[k] = "Conditional"
+        elif state == "Blocked" and any(delta.get(k) == "Pass" for group in
+                (row.get("Support", {}), row.get("KnowledgeChanges", {}))
+                for delta in group.values()):
+            result[k] = "Supported"
+    return result
+
+
 def audit(rows):
     causes = Counter()
     groups = defaultdict(list)
+    statuses = Counter()
+    conditional_cases = set()
     for row in rows:
+        caps = capabilities(row)
+        statuses.update(caps.values())
+        conditional_cases.update((row["Owner"], row["Build"], k) for k, v in caps.items() if v == "Conditional")
         paths = [p for p in row["Paths"] if p["ability"] is None]
         for key, state in row["Base"].items():
             if state != "Review":
@@ -457,7 +565,12 @@ def audit(rows):
     return {
         "reviewGroups": sorted(work, key=lambda g: (-len(g["builds"]), g["owner"], g["target"])),
         "reviewReasons": causes,
-        "reviewCounting": "A target can have several reasons. Each reason counts once per target and build.",
+        "capabilityTotals": statuses,
+        "unresolvedGroups": sorted([{**g, "builds": remaining} for g in work
+                                    if (remaining := [b for b in g["builds"]
+                                                      if (g["owner"], b, g["target"]) not in conditional_cases])],
+                                   key=lambda g: (-len(g["builds"]), g["owner"], g["target"])),
+        "reviewCounting": "Raw screen reasons include conditional checks. A target can have several reasons; each counts once per target and build. The unresolved queue excludes documented conditional outcomes.",
         "towers": sum(r["Category"] != "Hero" for r in rows),
         "heroLevels": sum(r["Category"] == "Hero" for r in rows),
         "damagePaths": sum(len(r["Paths"]) for r in rows),

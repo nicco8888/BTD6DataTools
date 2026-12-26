@@ -8,7 +8,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from . import crosspaths, mechanics
+from . import crosspaths, mechanics, references
 from .crosspaths import main_codes, options
 
 STATIC = Path(__file__).with_name("ui")
@@ -155,6 +155,15 @@ class Snapshot:
 def summary(row):
     return {
         "base": row["Base"], "support": row["Support"], "mk": row["KnowledgeChanges"],
+        "capabilities": mechanics.capabilities(row),
+        "targetConditions": {
+            target: sorted({p["condition"] for p in mechanics.evaluate(row, target, triggered=True, explain=True)["paths"]
+                            if p["result"] == "Pass" and p.get("condition")})
+            for target, state in row.get("Triggered", {}).items() if state == "Pass"
+        },
+        "references": list({e["title"] + e["claim"]: e for p in row.get("Paths", [])
+                            for e in p.get("references", [])}.values()),
+        "reviewReferences": references.review_evidence(row["Owner"]),
         "triggered": row.get("Triggered", {}),
         "conditions": sorted({p["condition"] for p in row.get("Paths", []) if p.get("condition")}),
         "abilities": row["Abilities"], "notes": row["Notes"],

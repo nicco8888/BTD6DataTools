@@ -81,6 +81,21 @@ function planCrosspath(builds, main, scenario, target, budget) {
  const eligible=rows.filter(r=>r.extra<=budget && (target?r.passes:r.reason&&!r.losses.length))
   .sort((a,b)=>b.score-a.score || a.extra-b.extra);
  const pick=covered?null:eligible[0];
+ const conditional=target&&!covered&&!pick?
+  [{build:main,extra:0,losses:[],review:true},...rows]
+   .filter(r=>r.extra<=budget && builds[r.build].capabilities?.[target]==="Conditional")
+   .sort((a,b)=>a.extra-b.extra)[0]:null;
+ if(conditional)conditional.reason="Conditional only. "+(builds[conditional.build].targetConditions?.[target]||[]).join("; ")+".";
+ const supported=target&&!covered&&!pick?
+  [{build:main,extra:0,losses:[],review:true},...rows]
+   .filter(r=>r.extra<=budget && builds[r.build].capabilities?.[target]==="Supported")
+   .sort((a,b)=>a.extra-b.extra)[0]:null;
+ if(supported){
+  const r=builds[supported.build];
+  const buffs=Object.entries({...r.support,...r.mk}).filter(([k,d])=>d[target]==="Pass")
+   .map(([k])=>({radar:"Radar Scanner",mib:"Monkey Intelligence Bureau"}[k]||k));
+  supported.reason="Requires "+buffs.join(" or ")+". External support purchase price is excluded.";
+ }
  let alt=eligible.find(r=>pick && r.lane!==pick.lane);
  if(!target && pick && !alt){
   const other=rows.filter(r=>r.lane!==pick.lane && !r.losses.length && r.extra<=budget && r.description)
@@ -101,5 +116,5 @@ function planCrosspath(builds, main, scenario, target, budget) {
   else if(cheaper && cheaper.reason && !cheaper.losses.length)skip="Save "+money(pick.extra-cheaper.extra)+" by stopping at "+cheaper.build+" if this is enough. "+cheaper.reason;
   else if(pick.throughput && pick.throughput[1]>pick.throughput[0])skip="With few targets in reach, the full-pierce estimate can overstate the payoff.";
  }
- return {pick,alt,skip,choices};
+ return {pick,alt,skip,choices,conditional,supported};
 }

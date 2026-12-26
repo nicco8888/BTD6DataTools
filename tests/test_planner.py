@@ -9,6 +9,15 @@ from btd6tools import guide, mechanics
 
 
 class ConditionalTests(unittest.TestCase):
+    def test_classification_preserves_unknown_and_support(self):
+        row = dict(Base={"Red": "Pass", "Purple": "Review", "Camo": "Blocked",
+                         "Lead": "Review", "White": "Blocked"},
+                   Triggered={"Purple": "Pass"},
+                   Support={"radar": {"Camo": "Pass", "Lead": "Pass"}})
+        self.assertEqual(mechanics.capabilities(row),
+                         {"Red": "Pass", "Purple": "Conditional", "Camo": "Supported",
+                          "Lead": "Review", "White": "Blocked"})
+
     def test_secondary_does_not_bypass_filters(self):
         path = dict(mask=1, camo="Blocked", ability=None, conditional=True,
                     camoBasis="filters", uncertainMask=4, condition="blast", assumptions=[])
@@ -50,6 +59,33 @@ class PlannerTests(unittest.TestCase):
             self.assertEqual(row["base"][prop], "Review")
             self.assertEqual(row["triggered"][prop], "Pass")
 
+    def test_corroborated_model_and_queue(self):
+        rows = self.snap.table("Mechanics")
+        if "Capabilities" not in rows[0]:
+            self.skipTest("Historical snapshot")
+        report = mechanics.audit(rows)
+        self.assertEqual(report["capabilityTotals"]["Review"], 88)
+        self.assertEqual(report["capabilityTotals"]["Conditional"], 216)
+        self.assertEqual(sum(len(g["builds"]) for g in report["unresolvedGroups"]), 88)
+        self.assertEqual(sum(report["capabilityTotals"].values()), 21020)
+        index = {(r["Owner"], r["Build"]): r for r in rows}
+        for owner, code, target, status in [
+            ("Monkey Village", "5-0-0", "Camo", "Pass"),
+            ("Sniper Monkey", "paragon", "DDT", "Pass"),
+            ("Monkey Sub", "0-5-0", "DDT", "Pass"),
+            ("Monkey Ace", "3-0-0", "Lead", "Supported"),
+            ("Silas", "2", "Lead", "Conditional"),
+            ("Corvus", "4", "Glass", "Conditional"),
+            ("AdmiralBrickell", "15", "DDT", "Pass"),
+            ("Ice Monkey", "3-0-0", "White", "Conditional"),
+        ]:
+            row = index[owner, code]
+            self.assertEqual(row["Capabilities"][target], status, (owner, code, target))
+        sub = index["Monkey Sub", "0-5-0"]
+        missile = next(p for p in sub["Paths"] if p.get("moabOnly") and p["references"])
+        self.assertEqual(mechanics.screen(missile, 0, True, target="Camo")[0], "Blocked")
+        self.assertEqual(mechanics.screen(missile, 3, True, target="DDT")[0], "Pass")
+
     @unittest.skipUnless(shutil.which("node"), "Node required")
     def test_all_plans(self):
         script = (guide.STATIC / "planner.js").read_text(encoding="utf8") + r"""
@@ -70,7 +106,16 @@ for(const {builds} of Object.values(towers)){
    for(const target of Object.keys(b.base)){
     const eligible=b.effects.filter(e=>state(builds[e.build])[target]==="Pass");
     const want=state(b)[target]==="Pass"||!eligible.length?undefined:Math.min(...eligible.map(e=>e.extra));
-    assert.equal(plan(target).pick?.extra,want);
+    const result=plan(target);
+    assert.equal(result.pick?.extra,want);
+    if(result.conditional){
+     assert(!result.pick);
+     assert.equal(builds[result.conditional.build].capabilities[target],"Conditional");
+    }
+    if(result.supported){
+     assert(!result.pick);
+     assert.equal(builds[result.supported.build].capabilities[target],"Supported");
+    }
    }
   }
  }

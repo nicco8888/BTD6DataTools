@@ -608,6 +608,7 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None, route_info=None, towe
     filterrows = []
     excluded = {}
     empty_tags = set()
+    moab_only = set()
     if route_info is not None:
         # FilterOutTagModel stores a nullable tag and a secondary selector.
         # Only use the common selector. Keep other forms for review.
@@ -628,6 +629,15 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None, route_info=None, towe
                 excluded[ident] = tag
         if cursor != boundary:
             raise ValueError("Bloon type filter boundary mismatch")
+        _, count, cursor, boundary = blocks[318825]
+        for ident in range(318825, 318825 + count):
+            selector = i(cursor)
+            tag, cursor = nullable(cursor + 4)
+            if selector == 1 and tag == "Moabs" and b[cursor:cursor+2] == b"\x00\x01":
+                moab_only.add(ident)
+            cursor += 2
+        if cursor != boundary:
+            raise ValueError("MOAB filter boundary mismatch")
     for (
         owner,
         code,
@@ -648,6 +658,7 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None, route_info=None, towe
         if route_info is not None:
             # Retain restrictions the original Camo-only screen cannot interpret.
             extra = set()
+            impact_filters = set()
             attack = None
             for x in path:
                 if block(x) in (221718, 349193):
@@ -655,8 +666,12 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None, route_info=None, towe
                 for y in kids(x):
                     if block(y) in (287130, 266643):
                         extra.update(z for z in kids(y) if block(z) != 243405)
+                if block(x) == 235929:
+                    impact_filters = {z for y in kids(x) if block(y) == 266643 for z in kids(y)}
             route_info[owner, code, scope, path[-1]] = {
                 "emptyTags": extra & empty_tags,
+                "moabOnly": extra & moab_only,
+                "moabImpact": impact_filters & moab_only,
                 "damageFilters": {str(z): i(blocks[325183][2] + 8 * (z - 325183))
                                   for z in extra if block(z) == 325183},
                 "carrierCamo": camofilter([

@@ -344,6 +344,6 @@ def analyze(tables):
 
 def signature(builds, main):
     # Ignore IDs, artwork, and editorial text when flagging saved decisions.
-    evidence = [{k: builds[code].get(k) for k in ("total", "range", "base", "attacks", "notes", "support", "mk")}
+    evidence = [{k: builds[code].get(k) for k in ("total", "range", "base", "attacks", "notes", "support", "mk", "triggered", "capabilities")}
                 for code in builds[main]["options"]]
     return hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()

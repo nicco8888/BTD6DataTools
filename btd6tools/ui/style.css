@@ -46,10 +46,16 @@ main{margin-top:0}.bar{justify-content:space-between;flex-wrap:wrap;margin:0 0 1
 .symbols{display:flex;justify-content:center;gap:5px}
 .symbols img,.orb{object-fit:contain;width:17px;height:17px}
 .property{display:inline-grid;place-items:center;position:relative;line-height:1}
-.property.Blocked img{opacity:.76}
-.property.Blocked:after{content:"";position:absolute;width:122%;height:3px;border-radius:3px;background:#ff394d;transform:rotate(-48deg);box-shadow:0 0 0 1px #340911,0 0 4px #180207;pointer-events:none}
+.property.Blocked img,.property.Supported img{opacity:.76}
+.property.Blocked:after,.property.Supported:after{content:"";position:absolute;width:122%;height:3px;border-radius:3px;background:#ff394d;transform:rotate(-48deg);box-shadow:0 0 0 1px #340911,0 0 4px #180207;pointer-events:none}
 .target .property.Blocked:after{height:4px}
 .symbols .Review{box-shadow:0 2px #ffd073}
+.Conditional,.Conditional:before{color:#ff9e54}
+.Supported,.Supported:before{color:#82caff}
+.property.Conditional{box-shadow:0 2px #ff9e54}
+.property.Supported{box-shadow:0 2px #82caff}
+.property.Review{box-shadow:0 2px #ffd073}
+.panel a{color:#beabff}
 .key{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:14px;color:var(--dim);font-size:12px;margin:13px 0 16px}
 .key span{display:flex;align-items:center;gap:5px}
 .panel{border:1px solid var(--line);border-radius:15px;background:var(--panel);padding:19px;margin-bottom:14px;min-width:0}
