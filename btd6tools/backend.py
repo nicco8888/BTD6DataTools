@@ -10,7 +10,7 @@ from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import artwork, mechanics, profile, sources, sprites, updates
+from . import artwork, crosspaths, mechanics, profile, sources, sprites, updates
 
 
 def dump(obj):
@@ -59,6 +59,7 @@ def prepare(raw, *, refs=None):
     if known:
         tables["Mechanics"] = mechanics.analyze(tables, route_info, tower_sets)
         tables["MechanicsChecks"] = mechanics.validate(tables, loc)
+        tables.update(crosspaths.analyze(tables))
     return fingerprint, known, tables
 
 
@@ -74,6 +75,10 @@ KEYS = {
     "Rounds": ["Set", "Round"],
     "Mechanics": ["Owner", "Build"],
     "MechanicsChecks": ["Check"],
+    "AttackStats": ["Tower", "Build"],
+    "BuildDetails": ["Tower", "Build"],
+    "CrosspathEffects": ["Tower", "Build"],
+    "CrosspathSuggestions": ["Tower", "Build"],
 }
 
 
@@ -396,6 +401,14 @@ def check_updates(source, root, baseline=None, *, refresh=False, progress=lambda
         report["skipped"] = changes["skipped"]
     if meta["status"] == "decoded":
         report["export"] = str(export(folder, folder.with_suffix(".web.zip")))
+        from . import guide
+
+        progress("Building offline guide with local notes.")
+        try:
+            notes = guide.read(folder.parent / "crosspaths.json", {})
+            report["guide"] = str(guide.export(folder, folder.with_suffix(".html"), notes))
+        except (ImportError, OSError, ValueError, TypeError) as exc:
+            report["guideError"] = str(exc)
     return report
 
 

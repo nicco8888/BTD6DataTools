@@ -22,6 +22,20 @@ The launcher chooses the newest dated snapshot across C:\Documents\BTD6 Assets\S
 .\.venv\Scripts\python.exe -m btd6tools guide "PATH_TO_SNAPSHOT" "guide.html" --notes "PATH_TO_CROSSPATHS_JSON"
 ```
 
+### Reading crosspath effects
+
+A red slash marks a blocked damage check. A gold underline in the tree means the check needs review. Choosing a crosspath changes the selected card's code and icons. The tree always uses ordinary attacks, while the damage panel follows the selected scenario. Camo here measures possible damage to the layer, which can differ from detection.
+
+Choose a main upgrade, then a build. The guide displays the added upgrades, extra price and measured differences from that main upgrade. The table separates weapon values, child projectile pierce, target bonuses and ability effects. For simple direct hits the guide estimates damage per second from damage divided by interval. When the emission count is known, it also shows a volley estimate and a full-pierce upper bound for that weapon. Spread, targeting, buffs, special triggers and downtime can change the actual result. A blank projectile count means the emitter was not decoded.
+
+**Choose by goal** favors the largest measured gain and uses the lower cost to break ties. Pick a goal from the menu to jump to that crosspath. Crowd efficiency compares incremental full-pierce output per $1,000. Payback compares incremental purchase price with extra batch income under full collection. Farm values separate deposits, interest, capacity and fixed income. Village values use one eligible recipient. Jungle Drums converts the interval multiplier into a firing-rate change. No stacking, Monkey Knowledge or difficulty discounts are included in these estimates.
+
+Named tips for positioning, crowd density and utility are editorial interpretations of localized upgrade effects. They carry limited confidence. The build picker does not declare a universal winner. Check which attack actually gained the benefit, particularly on summoned units and Beast Handler builds.
+
+New supported snapshots include AttackStats, CrosspathEffects, CrosspathSuggestions, BuildDetails, DamageBonuses and ProjectileStats in SQLite and as web JSON. Weapon and projectile IDs are matched within a build. Comparisons use unique reference paths across builds and flag ambiguous changes. Target modifiers belong to a particular projectile. Combined tags, multipliers and flat bonuses are displayed independently to avoid assuming a stacking order. Historical snapshots retain their old evidence. Use New build to decode more fields even if the Steam version has not changed.
+
+Saving a note records a fingerprint of the tracked values for the main upgrade and all its choices. The Review tab flags changed values on subsequent snapshots. Save the note again after reviewing it to accept the new baseline. Older notes acquire a fingerprint the next time you save them.
+
 ## Windows quick start
 
 Extract the project into a fresh folder and double-click Build.cmd. You need Python 3.10+ with the Windows py launcher. The first run uses pip and an internet connection to install UnityPy and Pillow in a local .venv. Subsequent runs reuse it. No AssetRipper session, input ZIPs or database server required. Wait for the final output paths before closing the window.
@@ -63,6 +77,8 @@ Use actual snapshot directories. New export and diff targets must be unused. Ver
 ## Checking for game updates
 
 After the initial Build.cmd run, double-click Update.cmd to check the installed Steam files and create a fresh snapshot only when needed. This is an on-demand check. It does not download Steam patches or run a background process.
+
+Update.cmd defaults to the same collection as FieldGuide.cmd. A refresh that creates a supported snapshot also exports a timestamped HTML guide alongside the snapshot, including that collection's crosspaths.json notes. The output lists its path under "guide". Existing HTML files remain unchanged. If the HTML export fails, check "guideError" and retry from Snapshots using Export offline guide. An unsupported model preserves the archive and skips guide generation.
 
 ```powershell
 $py = '.\.venv\Scripts\python.exe'
@@ -168,8 +184,8 @@ Omit the target for a summary, available ability IDs and applicable Knowledge. S
 
 | Result | Meaning |
 | --- | --- |
-| Pass | At least one positive damage path clears the modeled checks. |
-| Blocked | Every recorded positive path fails a required immunity or Camo check. |
+| Pass | An attack or an explicit layer destruction behavior clears the modeled checks. |
+| Blocked | All recorded paths fail a requirement, or the selected build has a known non-damaging ordinary role. |
 | Review | There is no usable path or a remaining path depends on unresolved filters or effects. |
 
 Read Mechanics by Owner and Build. A hero's Build is its level as a string. Base covers non-ability paths. Each Paths entry retains the effect ID, target and collision screens, effective Camo rule, other filter IDs, raw mask and optional ability ID. Join to FilterEvidence by owner, build or level, scope and effect ID. The older candidateFilters in builds.json remain unchanged for comparison.
@@ -184,6 +200,8 @@ Read Mechanics by Owner and Build. A hero's Build is its level as a string. Base
 Paths expose trigger blocks, filter types, excluded tags, assumptions and unresolved reasons. A primary blast is recognized by its owner, attack, projectile and creation behavior. Unrecognized secondary effects remain under review. Examples of scoped assumptions include a clear shot for Sniper, a surfaced Sub firing within its own radius, a Mortar shell landing on target and Corrosive Glue sticking long enough to tick on a fresh target. The checks describe possible damage under those conditions. They do not model reliability, crowd density or firing schedules.
 
 The audit groups remaining Review results by cause. Several reasons can apply to one target. An absent ordinary damage path can indicate support, economy, an ability-only effect or incomplete decoding.
+
+The decoder distinguishes non-damaging ordinary roles on Farms, pre-Ballista Villages, non-damaging Glue builds and Benjamin from unknown paths. Trojan child suppression is separate. Psi's carrier mask and level gates apply to direct layer destruction. Sub attack checks include surfaced shots and, where available, submerged pulses as separate possibilities. A pass does not imply simultaneous use. Quincy checks include periodic exploding arrows. A red slash applies to the selected damage scenario only. Select an uncertain check in the desktop app for its path evidence and a suggested playtest.
 
 ### Recording independent observations
 

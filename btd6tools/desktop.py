@@ -97,6 +97,7 @@ class Workspace:
                 key = tower + "/" + code
                 record = {k: req[k].strip()[:3000] for k in ("ideal", "why", "alternate")}
                 if any(record.values()):
+                    record["signature"] = snap.towers[tower]["builds"][code]["signature"]
                     notes[key] = record
                 else:
                     notes.pop(key, None)
@@ -176,6 +177,10 @@ class Workspace:
                     self.snap = guide.Snapshot(Path(result["snapshot"]))
                     reload_page = True
                     message = "Created " + result["snapshot"]
+                    if "guide" in result:
+                        message += " · Offline guide saved to " + result["guide"]
+                    elif "guideError" in result:
+                        message += " · Offline guide failed. " + result["guideError"]
             self.job = {"busy": False, "message": message, "result": result, "reload": reload_page}
         except Exception as exc:
             self.job = {"busy": False, "message": str(exc), "error": True}

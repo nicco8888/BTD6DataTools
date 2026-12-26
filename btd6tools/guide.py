@@ -8,36 +8,14 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from . import mechanics
+from . import crosspaths, mechanics
+from .crosspaths import main_codes, options
 
 STATIC = Path(__file__).with_name("ui")
 
 
 def read(path, default=None):
     return json.loads(path.read_bytes()) if path.is_file() else default
-
-
-def main_codes():
-    return [
-        "-".join(str(tier if i == lane else 0) for i in range(3))
-        for lane in range(3) for tier in range(1, 6)
-    ]
-
-
-def options(code, builds):
-    result = [code]
-    if code in ("0-0-0", "paragon"):
-        return result
-    digits = code.split("-")
-    for i, digit in enumerate(digits):
-        if digit == "0":
-            for tier in ("1", "2"):
-                alt = digits.copy()
-                alt[i] = tier
-                key = "-".join(alt)
-                if key in builds:
-                    result.append(key)
-    return result
 
 
 class Snapshot:
@@ -114,17 +92,35 @@ class Snapshot:
                 "range": r["Range"], "pic": pic if pic in self.paths else "",
                 **summary(row),
             }
+        # Recompute for compatible historical snapshots without modifying them.
+        names = ("AttackStats", "CrosspathEffects", "CrosspathSuggestions")
+        if all("web/" + n + ".json" in self.checks for n in names):
+            analysis = {n: self.table(n) for n in names}
+        else:
+            analysis = crosspaths.analyze({
+                "BuildReview": self.table("BuildReview"), "Mechanics": list(self.rows.values()),
+                "WeaponLinks": self.table("WeaponLinks"), "DamagePaths": self.table("DamagePaths"),
+            })
+        for table, field in zip(names, ("Attacks", "Effects", "Choices")):
+            for row in analysis[table]:
+                entry = self.towers[row["Tower"]]["builds"][row["Build"]]
+                entry[field.lower()] = row[field]
+                if "Units" in row:
+                    entry["units"] = row["Units"]
         for tower in self.towers.values():
             builds = tower["builds"]
             for code in ["0-0-0", *main_codes(), "paragon"]:
                 if code in builds:
                     builds[code]["options"] = options(code, builds)
+                    if code in main_codes():
+                        builds[code]["signature"] = crosspaths.signature(builds, code)
 
         for r in self.table("Heroes"):
             name, level = r["Hero"], str(r["Level"])
             hero = self.heroes.setdefault(name, {"levels": {}, "skins": {}})
             hero["levels"][level] = {
                 "desc": r["Description"], "range": r["Range field"],
+                "income": r.get("Base round income", 0),
                 "cost": r["Base price"], **summary(self.rows[name, level]),
             }
         for name, hero in self.heroes.items():

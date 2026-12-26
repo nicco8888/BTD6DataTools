@@ -99,6 +99,8 @@ class SnapshotGuideTests(unittest.TestCase):
                        code="0-2-0", ideal="1-2-0", why="targeting", alternate="")
             app.action(req)
             self.assertEqual(app.notes()["Wizard Monkey/0-2-0"]["why"], "targeting")
+            self.assertEqual(app.notes()["Wizard Monkey/0-2-0"]["signature"],
+                             self.snap.towers["Wizard Monkey"]["builds"]["0-2-0"]["signature"])
             for bad in ({"ideal": "5-2-0"}, {"id": "stale"}):
                 with self.assertRaises(ValueError):
                     app.action({**req, **bad})
@@ -109,6 +111,33 @@ class SnapshotGuideTests(unittest.TestCase):
             self.assertEqual(row["owner"], "Wizard Monkey")
             self.assertEqual(row["target"], "DDT")
             self.assertEqual(row["status"], "Conflict")
+
+    def test_crosspath_effects(self):
+        count = 0
+        for tower in self.snap.towers.values():
+            for code in guide.main_codes():
+                r = tower["builds"][code]
+                self.assertEqual([e["build"] for e in r["effects"]], r["options"][1:])
+                self.assertEqual(len(r["effects"]), 4)
+                for choice in r["choices"]:
+                    self.assertIn(choice["build"], r["options"][1:])
+                count += 1
+        self.assertEqual(count, 405)
+        wiz = self.snap.towers["Wizard Monkey"]["builds"]["0-2-0"]
+        effects = {e["build"]: e for e in wiz["effects"]}
+        self.assertEqual(effects["0-2-2"]["range"], 10)
+        self.assertEqual(effects["0-2-2"]["properties"]["Camo"], ["Blocked", "Pass"])
+        expected = {("Main attack", 8), ("Wall of Fire", 15)}
+        if "web/ProjectileStats.json" in self.snap.checks:
+            expected.add(("Fireball / Explosion", 20))
+        self.assertEqual({(c["attack"], c["to"]) for c in effects["0-2-1"]["changes"]}, expected)
+        self.assertEqual({c["attack"] for c in effects["2-2-0"]["changes"]},
+                         {"Main attack", "Fireball / Explosion"})
+        choices = {c["goal"]: c["build"] for c in wiz["choices"]}
+        self.assertEqual(choices["Fire placement"], "1-2-0")
+        self.assertEqual(choices["Pierce · Wall of Fire"], "0-2-1")
+        if "web/BuildDetails.json" in self.snap.checks:
+            self.assertTrue(self.snap.towers["Banana Farm"]["builds"]["0-2-0"]["choices"])
 
     def test_export(self):
         with tempfile.TemporaryDirectory() as tmp:

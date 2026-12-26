@@ -613,11 +613,18 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None, route_info=None, towe
         _, count, cursor, boundary = blocks[319218]
         for ident in range(319218, 319218 + count):
             tag, cursor = nullable(cursor)
-            if tag and i(cursor) == 18356:
+            if tag and (i(cursor) == 18356 or (tag == "Lead" and i(cursor) == 19733)):
                 excluded[ident] = tag
             cursor += 4
         if cursor != boundary:
             raise ValueError("FilterOutTagModel boundary mismatch")
+        _, count, cursor, boundary = blocks[316888]
+        for ident in range(316888, 316888 + count):
+            tag, cursor = nullable(cursor)
+            if tag in ("Ceramic", "Bad", "Zomg"):
+                excluded[ident] = tag
+        if cursor != boundary:
+            raise ValueError("Bloon type filter boundary mismatch")
     for (
         owner,
         code,
@@ -646,6 +653,13 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None, route_info=None, towe
                     if block(y) in (287130, 266643):
                         extra.update(z for z in kids(y) if block(z) != 243405)
             route_info[owner, code, scope, path[-1]] = {
+                "damageFilters": {str(z): i(blocks[325183][2] + 8 * (z - 325183))
+                                  for z in extra if block(z) == 325183},
+                "carrierCamo": camofilter([
+                    w for v in kids(path[0]) if block(v) in (221718, 349193)
+                    and names[v] in ("AttackModel_Attack_", "AttackAirUnitModel_AttackAirUnit_")
+                    for y in kids(v) if block(y) == 287130 for w in kids(y)
+                ]) if owner == "Bloonscrapper" else None,
                 "filters": sorted(extra),
                 "filterTypes": {str(z): block(z) for z in sorted(extra)},
                 "excluded": {str(z): excluded[z] for z in sorted(extra) if z in excluded},
@@ -770,4 +784,6 @@ def decode(b: bytes, loc: dict[str, str], *, artwork=None, route_info=None, towe
             Range=radius,
             EstimatedTotal=total,
         )
+    from . import details
+    details.extract(tables, blocks, names, kids, block, walk, ids, ws, ps, i, f, nullable, string)
     return tables

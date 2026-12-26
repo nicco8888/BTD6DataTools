@@ -40,7 +40,7 @@ def main(argv=None):
     update = cmds.add_parser("updates", help="Check Steam inputs against a previous snapshot")
     update.add_argument("snapshot", nargs="?", type=Path, help="Default: latest direct build under root")
     update.add_argument("--source", type=Path, help="Steam game folder")
-    update.add_argument("--root", type=Path, default=DEFAULT)
+    update.add_argument("--root", type=Path, help="Defaults to the desktop snapshot collection")
     update.add_argument("--refresh", action="store_true", help="Build only for a change or missing baseline")
     audit = cmds.add_parser("audit", help="Summarize mechanics and compare optional playtests")
     audit.add_argument("snapshot", type=Path)
@@ -78,13 +78,17 @@ def main(argv=None):
             notes = json.loads(args.notes.read_bytes()) if args.notes else {}
             print(guide.export(args.snapshot, args.output, notes))
         elif args.cmd == "updates":
+            from .desktop import default_root
+
             report = backend.check_updates(
-                args.source or sources.discover(), args.root, args.snapshot,
+                args.source or sources.discover(), args.root or default_root(), args.snapshot,
                 refresh=args.refresh, progress=lambda msg: print(msg, file=sys.stderr, flush=True),
             )
             print(json.dumps(report, indent=2))
             if not report["supported"]:
                 return 2
+            if report.get("guideError"):
+                return 1
         elif args.cmd == "audit":
             print(json.dumps(backend.audit(args.snapshot, args.observations), indent=2))
         elif args.cmd == "check":

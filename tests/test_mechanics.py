@@ -116,10 +116,14 @@ class TestInstalledModel(unittest.TestCase):
         self.assertEqual(sum(len(r["Paths"]) for r in self.rows.values()), 5477)
         self.assertEqual(sum(len(r["Abilities"]) for r in self.rows.values()), 1015)
         checks = self.tables["MechanicsChecks"]
-        self.assertEqual(len(checks), 59)
+        self.assertEqual(len(checks), 68)
         self.assertEqual([c for c in checks if c["Status"] != "Match"], [])
         report = mechanics.audit(self.tables["Mechanics"])
         self.assertEqual(sum(report["baseTotals"].values()), 21020)
+        cases = [(g["owner"], code, g["target"]) for g in report["reviewGroups"] for code in g["builds"]]
+        self.assertEqual(len(cases), len(set(cases)))
+        self.assertEqual(set(cases), {(owner, code, k) for (owner, code), r in self.rows.items()
+                                     for k, v in r["Base"].items() if v == "Review"})
         self.assertEqual(report["towers"], 1742)
         self.assertEqual(report["heroLevels"], 360)
         for row in self.rows.values():
@@ -142,7 +146,7 @@ class TestInstalledModel(unittest.TestCase):
         self.assertEqual(mechanics.evaluate(frag, "DDT", village="radar"), "Blocked")
         self.assertTrue(self.rows["Wizard Monkey", "1-2-0"]["Notes"])
         self.assertFalse(self.rows["Wizard Monkey", "0-2-2"]["Notes"])
-        self.assertEqual(self.rows["Banana Farm", "0-0-0"]["Base"]["Lead"], "Review")
+        self.assertEqual(self.rows["Banana Farm", "0-0-0"]["Base"]["Lead"], "Blocked")
 
     def test_knowledge_activation(self):
         sky = self.rows["Skywarden", "0-0-0"]
@@ -175,5 +179,55 @@ class TestInstalledModel(unittest.TestCase):
         wizard = self.rows["Wizard Monkey", "1-2-0"]
         self.assertEqual(wizard["Base"]["Purple"], "Review")
         self.assertTrue(any("secondary projectile" in p["review"] for p in wizard["Paths"]))
-        self.assertEqual(self.rows["Monkey Sub", "4-0-0"]["Base"]["Red"], "Review")
-        self.assertEqual(self.rows["Glue Gunner", "0-0-0"]["Base"]["Red"], "Review")
+        self.assertEqual(self.rows["Monkey Sub", "4-0-0"]["Base"]["Red"], "Pass")
+        self.assertEqual(self.rows["Glue Gunner", "0-0-0"]["Base"]["Red"], "Blocked")
+
+    def test_carriers_and_trigger_scope(self):
+        for owner, build, target, expected in [
+            ("Ice Monkey", "0-0-0", "Frozen", "Blocked"),
+            ("Ice Monkey", "0-0-2", "Frozen", "Pass"),
+            ("Ice Monkey", "2-0-0", "Lead", "Pass"),
+            ("Bloonscrapper", "0-0-0", "Camo", "Blocked"),
+            ("Bloonscrapper", "0-3-0", "Camo", "Pass"),
+            ("Bloonscrapper", "0-3-0", "DDT", "Review"),
+            ("Quincy", "6", "Lead", "Blocked"), ("Quincy", "7", "Lead", "Pass"),
+            ("Psi", "1", "Camo", "Pass"), ("Psi", "5", "Lead", "Blocked"),
+            ("Psi", "6", "Lead", "Pass"), ("Psi", "11", "Purple", "Pass"),
+            ("Psi", "20", "DDT", "Pass"), ("Etienne", "1", "Red", "Pass"),
+            ("Beast Handler", "0-1-0", "Lead", "Blocked"),
+            ("Beast Handler", "0-2-0", "Lead", "Pass"),
+            ("Monkey Village", "0-2-0", "Camo", "Blocked"),
+        ]:
+            with self.subTest(owner=owner, build=build, target=target):
+                self.assertEqual(self.rows[owner, build]["Base"][target], expected)
+
+    def test_production_and_support(self):
+        values = {(r["Tower"], r["Build"]): r["Stats"] for r in self.tables["BuildDetails"]}
+        self.assertEqual(values["Banana Farm", "2-0-3"]["Batch income per round"], 400)
+        self.assertEqual(values["Banana Farm", "0-2-3"]["Batch income per round"], 400)
+        self.assertEqual(values["Banana Farm", "2-3-0"]["Deposits before interest"], 325)
+        self.assertEqual(values["Banana Farm", "0-0-5"]["Combined round income"], 5120)
+        self.assertEqual(values["Monkey Village", "0-1-0"]["Grow Blocker"], 1)
+        self.assertEqual(values["Monkey Village", "2-0-2"]["Discount through tier 3 (%)"], 15)
+        self.assertEqual(values["Monkey Village", "2-0-2"]["Jungle Drums rate bonus (%)"], 17.65)
+        self.assertEqual(values["Monkey Buccaneer", "0-0-3"]["Fixed round income"], 200)
+        self.assertEqual(next(r["Base round income"] for r in self.tables["Heroes"]
+                              if r["Hero"] == "Benjamin" and r["Level"] == 17), 5000)
+
+    def test_projectile_and_bonus_ownership(self):
+        by_build = {(r["Tower"], r["Build"]): r for r in self.tables["AttackStats"]}
+        for key, count in [(("Tack Shooter", "0-0-0"), 8), (("Dart Monkey", "0-3-0"), 3),
+                           (("Druid", "0-0-0"), 5), (("Ninja Monkey", "4-0-0"), 5)]:
+            self.assertEqual(by_build[key]["Attacks"][0]["stats"]["Projectiles"], count)
+        bomb = by_build["Bomb Shooter", "0-3-0"]["Attacks"]
+        self.assertTrue(any(r["name"] == "Explosion" and r["stats"].get("MOAB-class bonus") == 15 for r in bomb))
+        self.assertEqual(by_build["Engineer Monkey", "1-0-0"]["Units"], [{"scope": "Ordinary", "name": "Sentry"}])
+        self.assertIn({"scope": "Ability", "name": "Phoenix"}, by_build["Wizard Monkey", "0-4-0"]["Units"])
+
+    def test_goal_coverage(self):
+        effects = {(r["Tower"], r["Build"]): r["Effects"] for r in self.tables["CrosspathEffects"]}
+        self.assertEqual(len(effects), 405)
+        for r in self.tables["CrosspathSuggestions"]:
+            legal = {e["build"] for e in effects[r["Tower"], r["Build"]]}
+            self.assertTrue(r["Choices"])
+            self.assertTrue(all(c["build"] in legal for c in r["Choices"]))

@@ -71,7 +71,7 @@ def restrictions(row, info, active):
     if main and len(projectiles) == 1 and row["Kind"] == "Hit":
         if owner in ("Sniper Monkey", "Desperado", "Ezili"):
             assumed[327821] = "visible target in direct line of fire"
-        if owner == "Monkey Sub" and row["Build or level"][0] in "012":
+        if owner == "Monkey Sub" and row["Build or level"] != "paragon":
             assumed[341795] = "surfaced, target within the Sub's own range"
     if owner == "Mortar Monkey" and blast:
         assumed[313561] = "target in the shell's blast area"
@@ -81,11 +81,77 @@ def restrictions(row, info, active):
             and "AddBehaviorToBloonModel_GlueDot" in chain and len(projectiles) == 1)
     if glue:
         assumed[338663] = "fresh target without existing glue, enough time for a tick"
-    assumptions = sorted({assumed[v] for v in info["filterTypes"].values() if v in assumed})
+    notes = []
+    code = row["Build or level"]
+    indirect = not info["attack"]
+    if not active:
+        if owner == "Etienne" and "Drone" in chain:
+            assumed[368734] = "drone attacking within Etienne's radius"
+        if owner == "Ice Monkey" and main and projectiles[-1:] == ["ProjectileModel_BaseProjectile"]:
+            assumed[334573] = "fresh target without an existing Brittle effect"
+            assumed[334675] = "target is not already frozen"
+            if projectiles[0] == "ProjectileModel_Cryo" and info["triggers"] == [323193]:
+                blast = True
+        if owner == "Silas" and main and "Type 370506" in chain and projectiles == [
+                "ProjectileModel_BaseProjectile", "ProjectileModel_Explosion"]:
+            blast = True
+        if owner == "Etienne" and "UCAVPerma" in chain and "ProjectileModel_UCAVMissile" in chain:
+            blast = info["triggers"] == [323193] and projectiles[-1:] == ["ProjectileModel_Explosion"]
+        if owner == "Quincy" and int(code) >= 7 and projectiles == [
+                "ProjectileModel_ExplodingProjectile", "ProjectileModel_Explosion"]:
+            blast = info["triggers"] == [296290]
+            notes.append("exploding arrow every second shot" if int(code) >= 17 else "exploding arrow every third shot")
+        if owner == "AdmiralBrickell" and info["attack"] == "AttackModel_AttackSeaMine_" and projectiles == [
+                "ProjectileModel_SeaMineThrowing", "ProjectileModel_SeaMineSet",
+                "ProjectileModel_SeaMineSeeking", "ProjectileModel_Explosion"]:
+            blast = info["triggers"] == [323193, 296290]
+            assumed[313561] = "deployed sea mine acquires a target in range"
+        if owner == "Beast Handler" and main and projectiles == [
+                "ProjectileModel_Projectile", "ProjectileModel_Explosion", "ProjectileModel_ThrashingProjectileExplosion"]:
+            blast = "Piranha" in chain and "Type 364903" in chain
+            notes.append("target inside thrashing radius during an active grab")
+        if owner == "Monkey Ace" and "SpectreAttack" in info["attack"] and projectiles[-1:] == ["ProjectileModel_BombExplosion"]:
+            blast = info["triggers"] == [323193]
+        if owner == "Bomb Shooter" and code == "paragon" and "ParagonAttack" in info["attack"]:
+            blast = projectiles == ["ProjectileModel_Recursive", "ProjectileModel_Explosion"] and info["triggers"] == [296290]
+        if owner == "Beast Handler" and main and len(projectiles) == 2:
+            if ("Piranha" in chain and info["triggers"] == [296290] and projectiles[-1] == "ProjectileModel_Explosion"
+                    or ("Microraptor" in chain or code == "0-0-0") and info["triggers"] == [323193]
+                    and projectiles[-1] == "ProjectileModel_Splash"):
+                blast = True
+                assumed[327821] = "beast placed with a clear shot in range"
+        if owner == "Skywarden" and "Type 362038" in chain and projectiles[-1:] == ["ProjectileModel_Explosion"]:
+            blast = info["attack"] == "AttackModel_Attack_SkywardenAttack" and len(projectiles) == 2
+        if owner == "Monkey Sub" and projectiles == ["ProjectileModel_Pulse"] and code[0] in "45":
+            indirect = False
+            notes.append("submerged reactor pulse on a fresh target inside the radius")
+        if owner == "Bloonscrapper" and projectiles == ["ProjectileModel_ShredHitProjectile"] and "Type 364948" in chain:
+            indirect = False
+            notes.append("ordinary Bloon successfully pulled into the shredder")
+        if owner == "Engineer Monkey" and "SentryBoom" in chain and projectiles[-1:] == ["ProjectileModel_Explosion"]:
+            blast = info["triggers"] == [323193]
+            assumed[313561] = "deployed explosive sentry in range"
+        if owner == "Monkey Buccaneer" and main and projectiles == ["ProjectileModel_Projectile", "ProjectileModel_Explosion"]:
+            blast = info["triggers"] == [323193]
+        if owner == "Heli Pilot" and "BallisticMissile" in info["attack"] and projectiles[-1:] == ["ProjectileModel_Explosion"]:
+            blast = info["triggers"] == [323193]
+        if owner == "Monkey Ace" and "PineappleBombs" in info["attack"] and projectiles[-1:] == ["ProjectileModel_Explosion"]:
+            blast = info["triggers"] == [296290]
+            assumed[313561] = "pineapple lands on the track near the target"
+        if owner == "Rosalia" and "ProjectileModel_GrenadeProjectile" in chain and projectiles[-1:] == ["ProjectileModel_Explosion"]:
+            blast = info["triggers"] == [323193]
+        if owner == "CaptainChurchill" and "CreateProjectileOnExhaustPierceModel_MainProjectileCPOEP" in chain:
+            blast = projectiles[-1:] == ["ProjectileModel_Explosion"]
+            notes.append("shell exhausts its pierce near the target")
+    assumptions = sorted({assumed[v] for v in info["filterTypes"].values() if v in assumed} | set(notes))
     reasons = []
-    if any(v not in assumed and k not in info["excluded"] for k, v in info["filterTypes"].items()):
+    # A damage-type filter fully covered by this hit's mask adds no new immunity.
+    covered = {k for k, mask in info.get("damageFilters", {}).items()
+               if mask and mask & row["Blocked mask"] == mask}
+    if any(v not in assumed and k not in info["excluded"] and k not in covered
+           for k, v in info["filterTypes"].items()):
         reasons.append("unresolved target or collision filter")
-    if not info["attack"]:
+    if indirect:
         reasons.append("indirect attack")
     if row["Kind"] == "Periodic" and not glue:
         reasons.append("dependent periodic damage")
@@ -108,9 +174,20 @@ def path_record(row, evidence, info, ability_ids):
     reason = "filters"
     if owner == "Ninja Monkey" and camo == "Review":
         camo, reason = "Open", "native Ninja detection"
+    if (owner == "Desperado" and evidence["Target filter"] == "Open"
+            and row["Build or level"][2] in "12345" and camo == "Review"
+            and info["attack"] in ("AttackModel_Attack_", "AttackModel_AttackRifle_")):
+        camo, reason = "Open", "Eagle Eye and open attack targeting"
     if owner == "Spike Factory" and "ProjectileModel_Projectile" in row["Reference chain"]:
         camo, reason = "Open", "track contact, no target lock required"
     reasons, assumptions = restrictions(row, info, abilities)
+    if owner == "Bloonscrapper" and not abilities and "Type 364948 / ProjectileModel_ShredHitProjectile" in row["Reference chain"]:
+        camo, reason = info.get("carrierCamo") or "Review", "suction targeting filters"
+    if owner == "Monkey Sub" and "SubmergeEffectModel_" in row["Reference chain"] and not abilities:
+        camo, reason = "Open", "submerged detection within reactor radius"
+    if (owner == "Beast Handler" and "GyrfalconPatternModel_" in row["Reference chain"]
+            and row["Build or level"][-1] in "2345" and camo == "Review"):
+        camo, reason = "Open", "Horned Owl detection, bird attack only"
     return {
         "effect": chain[-1], "attack": info["attack"], "mask": row["Blocked mask"],
         "target": evidence["Target filter"], "collision": evidence["Collision filter"],
@@ -120,6 +197,8 @@ def path_record(row, evidence, info, ability_ids):
         "excludedTags": sorted(set(info["excluded"].values())),
         "review": reasons, "assumptions": assumptions,
         "wallTarget": info["wallTarget"],
+        "requiresThawed": 334675 in info["filterTypes"].values() and owner == "Ice Monkey",
+        "shred": owner == "Bloonscrapper" and "ProjectileModel_ShredHitProjectile" in row["Reference chain"],
     }
 
 
@@ -127,6 +206,10 @@ def screen(path, mask, camo, remove=0, detection=False, target=None):
     tags = {"DDT": {"Ddt", "Moabs"}, "Camo": {"Red"}, "Frozen": {"Red"},
             "Zebra": {"Zebra", "Ice"}, "White": {"White", "Ice"}}
     excluded = set(path.get("excludedTags", []))
+    if path.get("requiresThawed") and mask & 16:
+        return "Blocked", "already frozen, requires Re-Freeze"
+    if "ReactorDamage" in excluded and "submerged" in path["camoBasis"]:
+        excluded.remove("ReactorDamage")
     if excluded & tags.get(target, {target}):
         return "Blocked", "excluded target tag"
     if camo and "Camo" in excluded:
@@ -134,11 +217,13 @@ def screen(path, mask, camo, remove=0, detection=False, target=None):
     blocked = path["mask"] & mask & ~remove
     if blocked:
         return "Blocked", f"immune property bits {blocked}"
-    if excluded - {"Moabs", "Bad", "Boss", "Miniboss", "Golden", "Rock", "Ddt"}:
+    if excluded - {"Moabs", "Bad", "Boss", "Miniboss", "Golden", "Rock", "Ddt", "Lead", "Ceramic", "Zomg"}:
         return "Review", "additional target tag"
     if camo and not detection:
         if path["camo"] != "Open":
             return path["camo"], "Camo " + path["camoBasis"]
+    if path.get("shred") and target == "DDT":
+        return "Review", "shred requires an eligible MOAB-class target"
     if path["conditional"]:
         return "Review", ", ".join(path.get("review", [])) or "dependent effect"
     return "Pass", path["camoBasis"] if camo and not detection else "compatible mask"
@@ -191,6 +276,21 @@ def evaluate(row, target, *, camo=False, frozen=False, knowledge=(), village=Non
         if explain:
             paths.append({**p, "result": state, "reason": why})
     result = combine(states)
+    # Special cases are derived at decode time. Do not infer an immunity from
+    # an empty list on historical snapshots or unfamiliar towers.
+    ordinary = row.get("ordinary") if ability is None else None
+    if ordinary == "support" and not states:
+        result = "Blocked"
+    if ordinary == "psionic":
+        level = int(row["Build"])
+        # Psi destroys the targeted layer via a behavior. Its carrier has a
+        # zero Damage field. Resonance is a separate secondary hit.
+        if target == "DDT":
+            result = "Pass" if level >= 20 else (result if states else "Blocked")
+        elif mask & row["psionicMask"]:
+            result = result if states else "Blocked"
+        else:
+            result = "Pass"
     if not explain:
         return result
     return {
@@ -214,10 +314,17 @@ def analyze(tables, route_info, tower_sets):
     if len(evidence) != len(tables["FilterEvidence"]):
         raise ValueError("Ambiguous filter evidence")
     links = defaultdict(dict)
+    cooldowns = {}
     for a in tables["AbilityLinks"]:
         links[a["Owner"], a["Build or level"]][a["ID"]] = a["Ability"]
+        cooldowns[a["ID"]] = a.get("Cooldown field")
     paths = defaultdict(list)
+    psi_masks = {}
     for route in tables["DamagePaths"]:
+        if (route["Owner"] == "Psi" and route["Scope"] == "Other" and route["Damage field"] == 0
+                and route["Reference chain"].endswith(
+                    " / AttackModel_Attack_ / WeaponModel_Weapon / ProjectileModel_BaseProjectile / DamageModel_BaseProjectile_")):
+            psi_masks[route["Build or level"]] = route["Blocked mask"]
         if route["Damage field"] <= 0:
             continue
         key = route["Owner"], route["Build or level"]
@@ -235,16 +342,30 @@ def analyze(tables, route_info, tower_sets):
         notes = []
         if owner == "Wizard Monkey" and code != "paragon" and any(p["wallTarget"] for p in paths[key]):
             notes.append("Guided Magic enables Wall of Fire targeting.")
-        if not paths[key]:
+        role = None
+        if owner == "Psi" and code in psi_masks:
+            role = "psionic"
+            notes.append("Psi's direct destruction uses the level-specific carrier mask and native Camo targeting. Resonance is separate.")
+        elif not any(p["ability"] is None for p in paths[key]) and (
+            owner in ("Banana Farm", "Benjamin") or owner == "Monkey Village" and code[0] in "01234"
+            or owner == "Glue Gunner" and code[0] in "01" and code[-1] in "01234"
+        ):
+            role = "support"
+            notes.append("No ordinary damage on this build. Economy, slowing and buffs are tracked separately from hits.")
+            if owner == "Benjamin" and int(code) >= 7:
+                notes.append("Trojan affects child spawning. Its effects are outside the ordinary hit checks.")
+        elif not paths[key]:
             notes.append("No positive damage path found. Support and indirect effects need review.")
         if owner == "Spike Factory":
             notes.append("Spike contact with Camo does not grant Camo detection.")
         if code == "paragon":
             notes.append("Paragon support and degree effects are excluded.")
         row = {
+            "ordinary": role,
+            "psionicMask": psi_masks.get(code) if role == "psionic" else None,
             "Owner": owner, "Build": code, "Category": category,
             "Paths": paths[key], "Notes": notes, "Knowledge": modifiers(owner, code, category),
-            "Abilities": [{"id": i, "name": name} for i, name in sorted(links[key].items())],
+            "Abilities": [{"id": i, "name": name, "cooldown": cooldowns[i]} for i, name in sorted(links[key].items())],
         }
         row["Base"] = summarize(row)
         row["Support"] = {}
@@ -273,18 +394,32 @@ def changes(row, **options):
 
 def audit(rows):
     causes = Counter()
+    groups = defaultdict(list)
     for row in rows:
         paths = [p for p in row["Paths"] if p["ability"] is None]
         for key, state in row["Base"].items():
             if state != "Review":
                 continue
             reasons = set()
+            evidence = []
             for path in paths:
                 outcome, why = screen(path, *TARGETS[key], target=key)
                 if outcome == "Review":
                     reasons.update(why.split(", "))
+                    evidence.append((path["attack"], path["mask"], path["camo"], why,
+                                     tuple(sorted(path.get("filterTypes", {}).values())),
+                                     tuple(path.get("triggers", ())), tuple(path.get("excludedTags", ()))))
             causes.update(reasons or {"no ordinary damage path"})
+            groups[row["Owner"], key, tuple(sorted(evidence))].append(row["Build"])
+    work = []
+    for (owner, target, evidence), builds in groups.items():
+        work.append({
+            "owner": owner, "target": target, "builds": builds,
+            "reasons": sorted({record[3] for record in evidence}) or ["no ordinary damage path"],
+            "attacks": sorted({record[0] or "Indirect effect" for record in evidence}),
+        })
     return {
+        "reviewGroups": sorted(work, key=lambda g: (-len(g["builds"]), g["owner"], g["target"])),
         "reviewReasons": causes,
         "reviewCounting": "A target can have several reasons. Each reason counts once per target and build.",
         "towers": sum(r["Category"] != "Hero" for r in rows),
@@ -368,4 +503,21 @@ def validate(tables, loc):
         if middle >= 2:
             check("Wall of Fire " + code, "Wall of Fire targeting behavior block 351923",
                   top > 0, any(p["wallTarget"] for p in row["Paths"]))
+    details = {(r["Tower"], r["Build"]): r["Stats"] for r in tables["BuildDetails"]}
+    for owner, code, field, expected in [
+        ("Banana Farm", "3-0-0", "Batches per round", 16),
+        ("Banana Farm", "4-0-0", "Cash per batch", 300),
+        ("Banana Farm", "4-0-0", "Batches per round", 5),
+        ("Banana Farm", "0-1-0", "Collection window (s)", 30),
+        ("Banana Farm", "0-3-0", "Interest (%)", 15),
+        ("Monkey Village", "0-0-1", "Discount through tier 3 (%)", 10),
+        ("Monkey Village", "0-2-0", "Radar Scanner", 1),
+    ]:
+        check(f"{owner} {code} {field}", upgrades[owner, code]["Description"],
+              expected, details[owner, code].get(field))
+    for owner, code, count in [("Heli Pilot", "1-0-0", 4), ("Dart Monkey", "0-3-0", 3)]:
+        shots = [w["Projectiles"] for w in tables["WeaponLinks"]
+                 if w["Owner"] == owner and w["Build or level"] == code and w["Scope"] == "Other"]
+        check(f"{owner} {code} volley", upgrades[owner, code]["Description"],
+              count, sum(shots) if all(shots) else None)
     return checks

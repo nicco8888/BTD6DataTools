@@ -55,16 +55,21 @@ function names(){
   return '<div class="group">'+esc(group)+'</div>'+items.map(([name,r])=>'<button data-act="owner" data-val="'+esc(name)+'" class="'+(name===(towers?tower:hero)?"chosen":"")+'">'+img(towers?r.builds["0-0-0"].pic:heroPic(name,name,1))+esc(name)+'</button>').join("");
  }).join("")||'<p class="tip">No matches</p>';
 }
+function property(k,state){
+ const icon=k==="Frozen"?'<span class="orb" style="color:#9fe2ff;font-size:21px">❄</span>':img(D.icons[k],"orb",k+" "+state);
+ return '<span class="property '+state+'" title="'+k+' · '+state+'">'+icon+'</span>';
+}
 function symbols(row){
- return '<div class="symbols">'+props.map(k=>'<span title="'+k+' · '+row.base[k]+'">'+img(D.icons[k],row.base[k],k+' '+row.base[k])+'</span>').join("")+'</div>';
+ return '<div class="symbols">'+props.map(k=>property(k,row.base[k])).join("")+'</div>';
 }
 function node(k,cls=""){
  const r=D.towers[tower].builds[k];
  if(!r)return "";
  const base=k==="0-0-0",end=k==="paragon";
- const label=base?"Base":end?"Paragon":k;
+ const active=k===code?D.towers[tower].builds[build]:r;
+ const label=base?"Base":end?"Paragon":k===code?build:k;
  return '<button title="'+esc(r.name+" · "+money(r.cost))+'" data-act="tier" data-val="'+k+'" class="node '+cls+(k===code?" selected":"")+'">'+
- '<span class="code">'+label+'</span>'+img(r.pic,"pic")+'<span class="nodename">'+esc(r.name)+'</span>'+symbols(r)+'</button>';
+ '<span class="code">'+label+'</span>'+img(r.pic,"pic")+'<span class="nodename">'+esc(r.name)+'</span>'+symbols(active)+'</button>';
 }
 function detail(){
  if(page==="Heroes")return heroDetail();
@@ -76,19 +81,62 @@ function detail(){
  '<div class="tools">'+legend+btn("Reset","reset")+'</div></div>'+
  '<div class="scroll" id="treeScroll"><div class="tree '+(paragon?"":"noend")+'">'+node("0-0-0","anchor")+
  D.codes.map((k,i)=>node(k,!paragon&&i%5===4?"stop":"")).join("")+node("paragon","anchor end")+'</div></div>'+
- '<div class="key">'+props.map(k=>'<span>'+img(D.icons[k],"orb")+k+'</span>').join("")+'<small>Bright = pass · Dim = blocked · Underlined = review</small></div>'+
+ '<div class="key">'+props.map(k=>'<span>'+img(D.icons[k],"orb")+k+'</span>').join("")+'<small>Ordinary attacks · Red slash = blocked · Gold underline = review</small></div>'+
  '<div class="columns"><section class="panel"><div class="bar"><div><div class="eyebrow">Selected build</div><h2>'+esc(primary.name)+'</h2></div>'+tag(build,'badge mono')+'</div>'+
  '<div class="row">'+tag(money(selectedCost),'price')+tag(code==="paragon"?"upgrade only":"estimated total","muted")+tag("Range "+(r.range??"—"),"chip")+'</div>'+
  '<p class="subtitle">'+esc(primary.desc)+'</p>'+
  (primary.options.length>1?'<div class="label">Crosspath</div><div class="tools">'+primary.options.map(k=>btn(k+(note.ideal===k?" ★":""),"cross",k,"mono "+(k===build?"selected":""))).join("")+'</div>':"")+
  crossDetails(primary,r)+r.notes.map(n=>'<div class="note">'+esc(n)+'</div>').join("")+
- (D.codes.includes(code)?'<div class="bar" style="margin-top:16px"><h3>Crosspath notes</h3>'+(local?btn("Edit","edit"):"")+'</div>'+
+ (D.codes.includes(code)?'<div class="bar" style="margin-top:16px"><h3>'+(note.ideal||note.why||note.alternate?"Crosspath notes":"Choose by goal")+'</h3>'+(local?btn("Edit notes","edit"):"")+'</div>'+
+ (note.signature&&note.signature!==primary.signature?'<p class="Review">Stats changed since you saved this note. Check the recommendation.</p>':"")+
  (note.ideal?'<b>Preferred '+esc(note.ideal)+'</b>':"")+(note.why?'<p class="note">'+esc(note.why)+'</p>':"")+
  (note.alternate?'<p class="note">Alternative · '+esc(note.alternate)+'</p>':"")+
- (!note.ideal&&!note.why&&!note.alternate?'<small>No recommendation recorded for this upgrade.</small>':""):"")+
- '</section>'+results(r)+'</div>';
+ suggestions(primary,!!note.ideal):"")+
+ '</section><div class="analysis">'+results(r)+attackPanel(r)+'</div></div>';
  $("treeScroll").scrollLeft=old;
  bindMode();
+ if($("goal"))$("goal").onchange=ev=>{
+  const choice=primary.choices[ev.target.value];
+  if(!choice)return;
+  build=choice.build;mode="base";detail();
+  const parent=$("goal").closest("details");
+  if(parent)parent.open=true;
+  $("goal").value=ev.target.value;
+  $("goalReason").textContent=choice.reason;
+  $("goal").focus({preventScroll:true});
+  document.querySelector(".columns").scrollIntoView({block:"start"});
+ };
+}
+function suggestions(primary,manual){
+ const choices=primary.choices;
+ if(!choices.length)return '<p class="tip">No automatic pick. The modeled changes do not establish an advantage for this upgrade.</p>';
+ const rows=primary.effects.map(e=>{
+  const picks=choices.filter(c=>c.build===e.build);
+  if(!picks.length)return "";
+  const confidence=picks.some(c=>c.confidence==="Limited")?"Limited":"Moderate";
+  return '<div class="pick">'+btn(e.build,"cross",e.build,"mono "+(build===e.build?"selected":""))+
+   '<div><b>+'+money(e.extra)+'</b> <small> · '+confidence+' confidence</small>'+
+   picks.map(c=>'<div>'+(c.basis?'<strong>'+esc(c.basis)+'</strong> · ':"")+esc(c.reason)+'</div>').join("")+'</div></div>';
+ }).join("");
+ const select='<select id="goal" aria-label="Find a crosspath by goal"><option value="">Find a crosspath by goal…</option>'+
+  choices.map((c,i)=>option(String(i),c.goal+" · "+c.build)).join("")+'</select><p class="subtitle" id="goalReason"></p>';
+ const content=select+'<p class="tip">Measured gains favor the cheaper build in a tie. Named upgrade tips cover situational effects. Limited confidence means conditions or tradeoffs need checking.</p>'+rows;
+ return manual?'<details><summary>View automatic suggestions</summary>'+content+'</details>':content;
+}
+function statValue(k,v){
+ if(["Radar Scanner","MIB","Grow Blocker","Full bank alert","Automatic withdrawal"].includes(k))return v?"Yes":"No";
+ if(["Batch income per round","Cash per batch","Deposits before interest","Bank capacity","Fixed round income","Combined round income"].includes(k))return money(v);
+ return String(v);
+}
+function attackPanel(r){
+ const units=(r.units||[]).map(u=>tag(u.name+(u.scope==="Ability"?" · Ability":""),"chip")).join("");
+ const sources=units?'<div class="label">Linked units</div><div class="tools">'+units+'</div>':"";
+ if(!r.attacks.length)return '<section class="panel"><h3>Attack stats</h3>'+sources+'<p class="tip">No linked positive damage. Support or indirect effects may still apply.</p></section>';
+ const rows=r.attacks.map(a=>Object.entries(a.stats).map(([k,v])=>'<tr title="'+esc(a.path)+'"><td>'+esc(a.name)+(a.ability?' · Ability':'')+'</td><td>'+esc(k)+'</td><td>'+esc(statValue(k,v))+'</td></tr>').join("")).join("");
+ const b=r.attacks.find(a=>a.benchmark)?.benchmark;
+ const estimate=b?'<details><summary>Main attack estimates</summary><p>One projectile hitting once per interval gives <b>'+b.single+'</b> damage/s, or <b>'+b.full+'</b> at full pierce.</p>'+(b.volley!=null?'<p>If every projectile connects, the volley gives <b>'+b.volley+'</b> damage/s at one hit each or <b>'+b.capacity+'</b> at full pierce.</p>':'<p>Volley count unavailable for this emission.</p>')+'<p class="tip">Assumes continuous fire with no misses, buffs or bonus damage. Spread and target spacing affect actual damage.</p></details>':"";
+ const tip=tower==="Banana Farm"?"Base production assumes full collection. Deposits exclude interest, capacity limits and rounding.":tower==="Monkey Village"?"Buffs apply to eligible nearby towers. Active abilities and other Villages can change the result.":"Each weapon, ability and triggered effect has its own conditions. Bonus fields apply only to matching targets. These raw fields are independent of the damage scenario.";
+ return '<section class="panel"><div class="bar"><h3>Build stats</h3>'+tag(build,"mono badge")+'</div>'+sources+'<div class="scroll"><table><thead><tr><th>Source</th><th>Stat</th><th>Value</th></tr></thead><tbody>'+rows+'</tbody></table></div><p class="tip">'+tip+'</p>'+estimate+'</section>';
 }
 function crossDetails(primary,r){
  if(code===build)return "";
@@ -97,15 +145,21 @@ function crossDetails(primary,r){
   const extra=digits.map((_,j)=>i===j?tier+1:0).join("-");
   return D.towers[tower].builds[extra];
  });
- const changes=D.targets.filter(k=>r.base[k]!==primary.base[k]).map(k=>k+" "+primary.base[k]+" → "+r.base[k]);
- return '<div class="note"><b>'+picks.map(p=>esc(p.name)).join(" + ")+' · +'+money(r.total-primary.total)+'</b><br>'+picks.map(p=>esc(p.desc)).join("<br>")+'<br><small>'+esc(changes.join(" · ")||"No change to the displayed property checks.")+'</small></div>';
+ const e=primary.effects.find(e=>e.build===build);
+ const changes=e.changes.map(c=>(c.ability?"Ability · ":"")+c.attack+" · "+c.stat+" "+statValue(c.stat,c.from)+" → "+statValue(c.stat,c.to)+
+   (c.ratePercent!=null?" ("+(c.ratePercent>0?"+":"")+c.ratePercent+"% firing rate)":""));
+ if(e.range&&!e.changes.some(c=>c.stat==="Aura radius"))changes.unshift("Range "+primary.range+" → "+r.range);
+ for(const [k,pair] of Object.entries(e.properties))changes.push(k+" "+pair.join(" → "));
+ if(e.unmatched)changes.push("Some attack paths changed or could not be paired. Check attack stats.");
+ return '<div class="note"><b>'+picks.map(p=>esc(p.name)).join(" + ")+' · +'+money(e.extra)+'</b><br>'+picks.map(p=>esc(p.desc)).join("<br>")+'</div>'+
+ '<p class="label">Changes from '+esc(code)+'</p>'+(changes.length?'<ul class="changes">'+changes.map(c=>'<li>'+esc(c)+'</li>').join("")+'</ul>':'<p class="tip">No measured difference in the tracked fields. Additional effects may apply.</p>');
 }
 function scenarios(r){
  const selections={base:["Ordinary attacks",r.base,{}]};
  for(const [k,delta] of Object.entries(r.support))selections[k]=[k==="mib"?"Village · MIB":"Village · Radar Scanner",{...r.base,...delta},{village:k}];
  for(const [k,delta] of Object.entries(r.mk))selections[k]=["MK · "+k.replace(/([a-z])([A-Z])/g,"$1 $2"),{...r.base,...delta},{knowledge:[k]}];
  for(const a of r.abilities){
-  selections["a"+a.id]=["Ability · "+(a.name||"Unnamed")+" #"+a.id,a.results,{ability:a.id}];
+  selections["a"+a.id]=["Ability · "+(a.name||"Unnamed")+" #"+a.id+(a.cooldown>0?" · "+a.cooldown+"s cooldown":""),a.results,{ability:a.id}];
   if(a.withBionicAugmentation)selections["b"+a.id]=[a.name+" + Bionic Augmentation",a.withBionicAugmentation,{ability:a.id,knowledge:["BionicAugmentation"]}];
  }
  return selections;
@@ -113,8 +167,10 @@ function scenarios(r){
 function results(r){
  const modes=scenarios(r);if(!modes[mode])mode="base";
  return '<section class="panel"><div class="bar"><h3>Damage checks</h3><select id="mode" aria-label="Scenario">'+Object.entries(modes).map(([id,[name]])=>option(id,name,mode)).join("")+'</select></div>'+
+ (r.income?'<p class="price">'+money(r.income)+' base income per round</p>':"")+
+ (page==="Heroes"?r.notes.map(n=>'<div class="note">'+esc(n)+'</div>').join(""):"")+
  '<div class="targets">'+D.targets.map(k=>{
- const state=modes[mode][1][k],icon=k==="Frozen"?'<span class="orb" style="color:#9fe2ff;font-size:21px">❄</span>':img(D.icons[k],"orb");
+ const state=modes[mode][1][k],icon=property(k,state);
  return '<button class="target" data-act="explain" data-val="'+k+'">'+icon+esc(k)+tag(state,state)+'</button>';
  }).join("")+'</div><p class="tip">Pass means one damage path clears the modeled checks. Review marks uncertain or missing evidence. '+(local?"Select a property to inspect attacks or log a playtest.":"Predictions are not confirmed playtests.")+'</p></section>';
 }
@@ -135,14 +191,27 @@ function query(target){
  const [scenario,values,options]=scenarios(r)[mode];
  return {req:{owner:isTower?tower:hero,build:isTower?build:String(level),target,options},scenario,result:values[target]};
 }
+function verificationTip(req,paths){
+ const reasons=new Set(paths.filter(p=>p.result==="Review").flatMap(p=>p.review));
+ const tips=[];
+ if(reasons.has("secondary projectile"))tips.push("Check the target alone, then beside an eligible trigger Bloon. Watch which layer takes the secondary hit.");
+ if(reasons.has("dependent periodic damage"))tips.push("Separate impact damage from later ticks. Give the effect time to expire.");
+ if(reasons.has("unresolved target or collision filter"))tips.push("Start with a fresh, isolated target in range and a clear line of sight. Check targeting separately from collision.");
+ if(req.target==="Camo"||req.target==="DDT")tips.push("Compare native detection with Radar Scanner. Log the two scenarios separately.");
+ if(req.owner==="Beast Handler")tips.push("Check each beast separately at the same merge power and placement.");
+ if(req.owner==="Monkey Sub")tips.push("Test surfaced and submerged attacks separately.");
+ return '<div class="note">'+esc(tips.join(" ")||"Observe the exact layer with no other towers dealing damage.")+'</div>';
+}
 async function explain(target){
  const {req,scenario,result}=query(target);
  let body='<p class="subtitle">'+esc(req.owner+" · "+req.build+" · "+scenario)+'</p>';
  if(local){
   const detail=await api("explain",req);
+  body+=detail.notes.map(n=>'<p class="note">'+esc(n)+'</p>').join("");
+  if(result==="Review")body+=verificationTip(req,detail.paths);
   body+=detail.paths.map(p=>'<div class="panel"><div class="bar"><b>'+esc(p.attack.replace(/^Attack(AirUnit)?Model_/,"").replaceAll("_"," ")||"Indirect effect")+'</b>'+tag(p.result,p.result)+'</div><small>Effect '+p.effect+' · Mask '+p.mask+' · '+esc(p.reason)+'</small><p class="tip">'+esc((p.assumptions||[]).join(" · "))+'</p></div>').join("")||'<p>No positive damage path found for this scenario.</p>';
   body+='<h3>Record an in-game observation</h3><p class="subtitle">Only record damage you observed on this layer with these exact settings.</p><div class="tools">'+btn("Damage observed","trial",target+"|yes")+btn("No damage","trial",target+"|no")+'</div>';
- }else body+=esc({Pass:"At least one path passes the modeled checks.",Blocked:"All recorded paths fail a requirement.",Review:"A required interaction or damage path needs verification."}[result]);
+ }else body+=esc({Pass:"This build passes the modeled checks under the stated conditions.",Blocked:"No eligible damage in this scenario.",Review:"A required interaction or damage path needs verification."}[result]);
  show(target+" · "+result,body);
 }
 
@@ -157,22 +226,44 @@ function tiles(){
  const n=42,from=galleryPage*n;
  $("gallery").innerHTML='<div class="bar"><span class="muted">'+items.length+' images · Page '+(galleryPage+1)+' of '+Math.max(1,Math.ceil(items.length/n))+'</span><div class="tools">'+(from?btn("Previous","tiles","-1"):"")+(from+n<items.length?btn("Next","tiles","1"):"")+'</div></div><div class="cards">'+items.slice(from,from+n).map(([p,g,name])=>'<button class="tile" data-act="image" data-val="'+esc(p)+'">'+img(p)+esc(name)+'</button>').join("")+'</div>';
 }
+function changedNotes(){
+ const changed=[];
+ for(const [name,t] of Object.entries(D.towers)){
+  for(const k of D.codes){
+   const n=D.notes[name+"/"+k];
+   if(n?.signature&&n.signature!==t.builds[k].signature)changed.push(btn(name+" · "+k,"revisit",name+"|"+k));
+  }
+ }
+ return changed.length?'<section class="panel"><h3>Saved crosspaths with changed stats</h3><p class="tip">Review the changes and save your notes again to confirm them for this snapshot.</p><div class="tools">'+changed.join("")+'</div></section>':"";
+}
 async function review(){
- $("main").innerHTML='<h1>Review queue</h1><div id="report"></div><div class="bar"><select id="target" aria-label="Property">'+D.targets.map(k=>option(k,k,"DDT")).join("")+'</select><select id="scope" aria-label="Owner">'+option("","All towers and heroes")+[...Object.keys(D.towers),...Object.keys(D.heroes)].map(k=>option(k,k)).join("")+'</select></div><div id="queue"></div>';
- $("target").onchange=$("scope").onchange=queue;queue();
+ $("main").innerHTML='<h1>Review queue</h1><div id="report"></div><div class="bar"><select id="target" aria-label="Property">'+option("","All properties")+D.targets.map(k=>option(k,k)).join("")+'</select><select id="scope" aria-label="Owner">'+option("","All towers and heroes")+[...Object.keys(D.towers),...Object.keys(D.heroes)].map(k=>option(k,k)).join("")+'</select><label><input type="checkbox" id="untested"> Hide observed builds</label></div><div id="queue">Grouping checks…</div>';
+ $("main").insertAdjacentHTML("afterbegin",changedNotes());
+ const report=$("report");
  try{
- const a=await api("audit");if(!$("report"))return;
+ const a=await api("audit");if($("report")!==report)return;
+ $("target").onchange=$("scope").onchange=$("untested").onchange=()=>queue(a);
+ queue(a);
  $("report").innerHTML='<div class="metrics">'+Object.entries(a.baseTotals).map(([k,v])=>metric(k,v.toLocaleString(),k)).join("")+metric("Observations",a.trials.length)+metric("Conflicts",a.trials.filter(t=>t.status==="Conflict").length)+'</div>'+
  '<details class="panel"><summary>Review reasons and trial results</summary><p class="tip">'+esc(a.reviewCounting)+'</p>'+Object.entries(a.reviewReasons).map(([k,v])=>'<p>'+v+' · '+esc(k)+'</p>').join("")+'<pre>'+esc(JSON.stringify(a.trials,null,2))+'</pre></details>';
  }catch(e){toast(e.message)}
 }
-function queue(){
- const target=$("target").value, scope=$("scope").value, items=[];
- for(const [name,owner] of Object.entries({...D.towers,...D.heroes})){
- if(scope&&scope!==name)continue;
- for(const [k,r] of Object.entries(owner.builds||owner.levels))if(r.base[target]==="Review")items.push([name,k]);
- }
- $("queue").innerHTML='<p class="subtitle">'+items.length+' ordinary attack checks need review. Select a build to inspect the evidence.</p><div class="tools">'+items.map(([n,k])=>btn(n+" · "+k,"inspect",n+"|"+k+"|"+target)).join("")+'</div>';
+function queue(a){
+ const target=$("target").value,scope=$("scope").value,hide=$("untested").checked;
+ const observed=new Set(a.trials.filter(t=>!Object.keys(t.options||{}).length).map(t=>[t.owner,t.build,t.target].join("|")));
+ let count=0;
+ const groups=a.reviewGroups.filter(g=>(!scope||scope===g.owner)&&(!target||target===g.target)).map(g=>{
+  const items=g.builds.map(k=>{
+   const id=[g.owner,k,g.target].join("|"),seen=observed.has(id);
+   if(hide&&seen)return "";
+   count++;
+   return btn(k+(seen?" · observed":""),"inspect",id,"mono");
+  }).join("");
+  if(!items)return "";
+  const attacks=g.attacks.map(n=>n.replace(/^Attack(AirUnit)?Model_/,"").replaceAll("_"," ").trim()).join(", ");
+  return '<section class="panel"><h3>'+esc(g.owner+" · "+g.target)+'</h3><p class="tip">'+esc([attacks,...g.reasons].filter(Boolean).join(" · "))+'</p><div class="tools">'+items+'</div></section>';
+ }).filter(Boolean);
+ $("queue").innerHTML='<p class="subtitle">'+count+' checks in '+groups.length+' groups with shared evidence. Each observation applies only to the selected build and conditions.</p>'+groups.join("");
 }
 function snapshots(){
  $("main").innerHTML='<div class="bar"><h1>Snapshots</h1><div class="tools">'+btn("Check Steam","job","check")+btn("Refresh if changed","job","update")+btn("New build","job","build","primary")+'</div></div><p class="subtitle">'+esc(D.root)+'</p>'+
@@ -224,6 +315,11 @@ document.addEventListener("click",async ev=>{
  modal.close();toast("Observation "+result.count+" saved · "+result.status);break}
  case "image":show(D.gallery.find(r=>r[0]===val)[2],img(val,"viewer")+'<pre>'+esc(val)+'</pre>');break;
  case "tiles":galleryPage+=Number(val);tiles();window.scrollTo(0,0);break;
+ case "revisit":{
+ const [name,k]=val.split("|");pickOwner(name);code=k;
+ const ideal=D.notes[name+"/"+k].ideal;
+ build=D.towers[name].builds[k].options.includes(ideal)?ideal:k;
+ render();window.scrollTo(0,0);break}
  case "inspect":{
  const [name,k,target]=val.split("|");pickOwner(name);
  if(page==="Towers"){
