@@ -264,8 +264,10 @@ def server_for(root):
     return server
 
 
-def main(root=None):
+def main(root=None, *, initial_build=False):
     with server_for(root or default_root()) as server:
+        if initial_build and server.app.snap is None:
+            server.app.action({"op": "build", "id": ""})
         url = "http://" + server.host + server.prefix
         edge = Path(os.environ.get("ProgramFiles(x86)", "")) / "Microsoft/Edge/Application/msedge.exe"
         if edge.is_file():

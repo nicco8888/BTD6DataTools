@@ -1,0 +1,30 @@
+BTD6 Field Guide v0.2.0
+=======================
+
+Windows quick start
+1. Extract the entire ZIP into a folder where you can write files.
+2. Install Python 3.10 or newer (Python 3.12 recommended) from
+   https://www.python.org/downloads/windows/ if it is not installed.
+   Include the Windows py launcher.
+3. Make sure you have Bloons TD 6 installed through Steam.
+4. Double-click Start Field Guide.cmd. The first run installs dependencies
+   from PyPI and builds your local snapshot from the installed game.
+   It can take several minutes and needs internet for dependency installation.
+5. On subsequent runs, double-click Start Field Guide.cmd again.
+   The guide opens in Edge or your default browser.
+
+Your guide data and preferences are stored in:
+%LOCALAPPDATA%\BTD6DataTools\Snapshots
+
+Use the Snapshots tab to check for game updates and rebuild data.
+If automatic Steam detection does not work, drag your Bloons TD 6 game
+folder onto Start Field Guide.cmd during initial setup.
+
+Tested decoder baseline: Steam build 27219645. A new or unsupported game
+model requires an updated decoder; the app will not guess its statistics.
+
+This is an unofficial, fan-made reference tool, not an official Ninja Kiwi
+product. It does not include the installed game, extracted game portraits,
+or gameplay snapshots. It reads the user's own game files locally and
+does not modify them. All game names and artwork remain the property of
+their respective owners. See README.md for features and advanced setup.

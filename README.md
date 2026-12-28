@@ -2,6 +2,10 @@
 
 ## Field Guide
 
+**For Windows users:** download the recommended `BTD6-Field-Guide-v0.2.0-Windows-Setup.exe` from [GitHub Releases](https://github.com/nicco8888/BTD6DataTools/releases/latest). On 64-bit Windows 10/11, run the installer and open **BTD6 Field Guide** from Start. No administrator rights, separate Python installation, or pip downloads are needed. The first launch builds a snapshot from your own Steam installation (supported game model required). The installer is unsigned. Windows may identify it as an unknown publisher.
+
+The installer stores the application in `%LOCALAPPDATA%\Programs\BTD6 Field Guide` and the snapshots, preferences, and notes in `%LOCALAPPDATA%\BTD6DataTools\Snapshots`. Uninstall from Windows Settings → Apps; data remains in the latter folder. Close existing guide sessions before installing an update. For source development, use the original commands below.
+
 After setup, double-click FieldGuide.cmd to open the desktop app in Edge or your default browser. It runs on this PC only. Closing the window stops its heartbeat. The server exits after five idle minutes once background work finishes.
 
 For a Windows launcher with the Field Guide icon, run `powershell -NoProfile -File .\CreateShortcut.ps1` from the project folder. Double-click the resulting **BTD6 Field Guide.lnk**. Add `-Desktop` to create the shortcut on your desktop instead. The shortcut is generated locally so its absolute paths match your checkout; the custom icon is also embedded in the browser and offline guide.
@@ -70,7 +74,7 @@ New supported snapshots include AttackStats, CrosspathEffects, CrosspathSuggesti
 
 Saving a note records a fingerprint of the tracked values for the main upgrade and all its choices. The Review tab flags changed values on subsequent snapshots. Save the note again after reviewing it to accept the new baseline. Older notes acquire a fingerprint the next time you save them.
 
-## Windows quick start
+## Windows source-code quick start
 
 Extract the project into a fresh folder and double-click Build.cmd. You need Python 3.10+ with the Windows py launcher. The first run uses pip and an internet connection to install UnityPy and Pillow in a local .venv. Subsequent runs reuse it. No AssetRipper session, input ZIPs or database server required. Wait for the final output paths before closing the window.
 

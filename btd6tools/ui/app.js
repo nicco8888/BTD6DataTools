@@ -475,4 +475,4 @@ document.addEventListener("keydown",ev=>{
 });
 render();
 if(typeof ResizeObserver!=="undefined")new ResizeObserver(entries=>document.documentElement.style.setProperty("--header-height",entries[0].target.offsetHeight+"px")).observe(document.querySelector("header"));
-if(local){poll();setInterval(()=>fetch("job").catch(()=>{}),45000)}
+if(local){poll(true);setInterval(()=>fetch("job").catch(()=>{}),45000)}
