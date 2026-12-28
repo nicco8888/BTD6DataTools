@@ -1,7 +1,10 @@
+import base64
 import hashlib
 import http.client
 import json
 import os
+import re
+import struct
 import tempfile
 import threading
 import unittest
@@ -24,6 +27,17 @@ class GuideTests(unittest.TestCase):
         self.assertNotIn(note.encode(), html)
         self.assertIn(b"\\u003c/script>", html)
         self.assertNotIn(b"/*PAYLOAD*/", html)
+
+    def test_icon_embedded_in_portable_guide(self):
+        raw = (guide.STATIC / "fieldguide.ico").read_bytes()
+        reserved, kind, count = struct.unpack_from("<HHH", raw)
+        self.assertEqual((reserved, kind), (0, 1))
+        sizes = {raw[6 + i * 16] or 256 for i in range(count)}
+        self.assertTrue({16, 32, 48, 256}.issubset(sizes))
+        html = guide.page({})
+        match = re.search(rb'href="data:image/x-icon;base64,([^"]+)"', html)
+        self.assertIsNotNone(match)
+        self.assertEqual(base64.b64decode(match.group(1)), raw)
 
     def test_legacy_and_corruption(self):
         with tempfile.TemporaryDirectory() as tmp:

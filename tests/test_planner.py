@@ -102,7 +102,7 @@ for(const {builds} of Object.values(towers)){
    assert(!plan("",0).pick);
    const {pick,alt}=plan();
    if(pick)assert(!pick.losses.length && b.options.includes(pick.build));
-   if(alt)assert.notEqual(alt.lane,pick.lane);
+   if(alt && pick)assert.notEqual(alt.lane,pick.lane);
    for(const target of Object.keys(b.base)){
     const eligible=b.effects.filter(e=>state(builds[e.build])[target]==="Pass");
     const want=state(b)[target]==="Pass"||!eligible.length?undefined:Math.min(...eligible.map(e=>e.extra));
@@ -126,6 +126,30 @@ assert.equal(planCrosspath(dart,"0-3-0","base","Camo",290).pick.build,"0-3-2");
 assert(!planCrosspath(dart,"0-3-0","base","Camo",289).pick);
 assert(!planCrosspath(dart,"0-3-0","radar","Camo",290).pick);
 assert.equal(planCrosspath(dart,"0-3-0","radar","",500).pick.build,"2-3-0");
+const wizard=towers["Wizard Monkey"].builds;
+assert.equal(planCrosspath(wizard,"0-2-0","base","",Infinity).pick.build,"1-2-0");
+const beast=towers["Beast Handler"].builds;
+assert(!planCrosspath(beast,"5-0-0","base","",Infinity).pick);
+assert(planCrosspath(beast,"5-0-0","base","",Infinity).alt);
+for(const {builds} of Object.values(towers))for(const [code,b] of Object.entries(builds)){
+ if(!b.strategy || b.strategy.stale)continue;
+ for(const d of ["easy","medium","hard","impoppable","chimps","halfCash"]){
+  const p=planCrosspath(builds,code,"base","",Infinity,d);
+  assert(p.curated);
+  if(b.strategy.preferred===code || d==="chimps"&&b.strategy.incomeOnly)assert(!p.pick);
+  else assert.equal(p.pick.build,b.strategy.preferred);
+  for(const row of [p.pick,p.alt].filter(Boolean))assert.equal(row.extra,builds[row.build].totals[d]-b.totals[d]);
+  for(const target of Object.keys(b.base)){
+   const candidates=b.effects.filter(e=>builds[e.build].base[target]==="Pass");
+   const expect=b.base[target]==="Pass"||!candidates.length?undefined:Math.min(...candidates.map(e=>crossPrice(builds,code,e.build,d)));
+   assert.equal(planCrosspath(builds,code,"base",target,Infinity,d).pick?.extra,expect);
+  }
+ }
+}
+const spike=towers["Spike Factory"].builds;
+assert.equal(planCrosspath(spike,"0-0-5","base","",Infinity).pick.build,"2-0-5");
+assert.equal(planCrosspath(spike,"0-0-5","mib","",Infinity).pick.build,"0-2-5");
+assert.equal(planCrosspath(dart,"1-0-0","radar","",Infinity).pick.build,"1-2-0");
 """
         result = subprocess.run(["node", "-e", script], capture_output=True,
                                 input=json.dumps(self.snap.towers).encode(), timeout=60)

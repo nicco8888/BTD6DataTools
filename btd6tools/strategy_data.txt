@@ -1,0 +1,432 @@
+[Dart Monkey]
+100 32 22|Early pierce|Enhanced eyesight opens Camo coverage and improves reach.|Quick Shots and Very Quick Shots improve dense-wave throughput with detection supplied.
+200 22 32|Crowd cleanup|Faster throws exploit the extra pierce.|Range and Camo are useful on long lanes without radar.
+300 22 32|Straight-line pierce|Faster spiked balls exploit long straight lanes.|Camo access and range matter if the bounces cannot reach the lane.
+400 22 32|Ceramic cleanup|Fire more juggernaut balls along obstacles and straight stretches.|Choose eyesight for independent Camo ceramic cleanup.
+500 22 32|Dense-wave damage|Faster ricocheting projectiles reward walls and tight lanes.|Camo and extra reach help when there is no detection support.
+010 12 32|Early damage|More pierce keeps fast darts useful against groups.|Use eyesight for Camo and longer coverage.
+020 12 32|Early sustained damage|More pierce converts the fast shots into group damage.|Eyesight helps scattered or Camo waves.
+030 12 32|Triple Shot crowd DPS|Pierce benefits all three darts against groups.|Eyesight provides independent Camo coverage; prefer it when unsupported Camo is the threat.
+040 12 32|Fan Club support|Pierce is useful between transformations and for ordinary grouped Bloons.|Eyesight covers Camo outside the ability; prioritize more eligible monkeys if the ability is the goal.
+050 00 12|Transformation burst|Spend on eligible nearby darts and ability uptime before optional attack upgrades.|Extra pierce helps the owner's ordinary attacks when cash is spare.
+001 22 12|Long-lane defense|Fast shots cover enemies throughout the extended range.|Pierce is more valuable when tightly packed groups reach the lane.
+002 22 12|Early Camo|Attack speed exploits independent detection.|Pierce helps dense Camo waves.
+003 22 12|Long-range crit damage|Faster bolts give more frequent hits.|More pierce suits a straight lane with densely packed Bloons.
+004 22 12|Critical-hit damage|More shots give more opportunities for critical damage.|Pierce is useful where multiple targets routinely align.
+005 22 12|Sustained critical damage|Speed improves sustained bolt and critical output.|Pierce helps exceptionally dense straight lanes.
+[Boomerang Monkey]
+100 22 32|Early pierce|Faster throws use the increased pierce more often.|Red Hot Rangs handles Lead and Frozen without external buffs.
+200 22 32|Crowd damage|Speed compounds the improved pierce.|Red Hot Rangs helps on mixed Lead waves.
+300 22 32|Ricochet cleanup|Faster ricochets are strong against groups.|Hot rangs add damage and Lead access when needed.
+400 32 22|Dense-wave ricochet|Red Hot Rangs boosts damage across bouncing targets and covers Lead.|Use faster throws when external damage-type support makes speed preferable.
+500 32 22|Close-range crowd damage|Hot rangs improve damage and cover Lead; place the orbiting rangs beside the track.|Speed is attractive when the thrown attack has long continuous contact.
+010 12 32|Early attack rate|Pierce helps rapid throws hit groups.|Hot rangs are the economical Lead option.
+020 32 12|Rapid cleanup|Hot rangs add damage and Lead access to fast throws.|Pierce suits dense early waves.
+030 32 12|MOAB-side sustained DPS|Damage per hit rewards Bionic's faster throws.|Pierce helps densely packed Bloons.
+040 32 12|Turbo burst|Extra damage per hit compounds the burst of fast shots.|Pierce suits grouped waves rather than isolated blimps.
+050 32 12|Permanent speed and burst|Extra damage per hit complements high sustained attack rate.|Pierce is useful on dense late waves with buffs.
+001 22 12|Early reach|Faster throws exploit the longer lane.|Pierce helps groups when contact time is limited.
+002 22 12|Lead cleanup|Speed complements the hot-rang damage.|Extra pierce handles grouped Lead.
+003 22 12|Straight-lane damage|Faster kylies repeatedly hit aligned Bloons.|Pierce is worth considering on long straight packed tracks.
+004 22 12|MOAB knockback|Faster throws improve opportunities to push back blimps.|Pierce can help when several blimps align.
+005 22 12|MOAB stall and damage|Speed helps maintain knockback and repeated damage.|Pierce is situational on densely packed blimp lanes.
+[Bomb Shooter]
+100 32 22|Early splash|Fragment bombs add cleanup and additional damage opportunities.|Faster reload is useful where blast coverage is sufficient.
+200 32 22|Splash damage|Frags complement heavier blasts and help with Black Bloons.|Faster reload helps sustained explosions against vulnerable targets.
+300 32 22|Cluster pressure|Fragments extend cleanup outside the main blast.|Speed is effective with external Black damage support.
+400 22 32|Stun control|Faster shots improve stun upkeep.|Fragments provide secondary cleanup when needed.
+500 22 32|Group stalling|Reload improves repeated stun opportunities.|Frags improve secondary damage; check immunities.
+010 32 12|Early splash|Frags and range improve early coverage and secondary hits.|Bigger bombs help tightly packed groups.
+020 32 12|Rapid splash|Fragments improve cleanup between shots.|Larger blasts complement rapid group damage.
+030 32 12|MOAB damage|Range gives more time against incoming blimps; fragments help children.|Top blast upgrades help when MOAB children stack.
+040 00 32|MOAB ability burst|Save cash if buying primarily for the activated missile.|Range and fragments help ordinary attacks before the ability recharges.
+050 32 12|High-tier blimp damage|Range improves attack opportunities and fragments clean up children.|Larger blasts help dense blimp groups.
+001 12 22|Early range|Larger heavier bombs improve crowd coverage.|Faster firing covers frequent small waves.
+002 12 22|Fragment cleanup|Bigger bombs improve main blast pressure alongside fragments.|Speed gives more fragment volleys.
+003 12 22|Cluster damage|Blast upgrades benefit dense explosions.|Reload helps when blast size already covers the group.
+004 12 22|Recursive crowd damage|Larger explosions exploit clustered waves.|Faster volleys help sustained pressure.
+005 12 22|High-tier crowd damage|Blast size and damage improve ordinary wave clearing; do not rely on life-loss effects in CHIMPS.|Reload trades blast power for frequency.
+[Tack Shooter]
+100 32 22|Close-range damage|More tacks leverage faster volleys beside bends.|Range improves coverage when placement is restricted.
+200 32 22|Fast close-range damage|More tacks exploit increased rate.|Range is useful when track access is poor.
+300 32 22|Hot tack damage|Extra tacks complement close-range damage.|Range helps cover separated lanes.
+400 32 22|Ring area damage|Extra tack upgrades improve ring output; place beside dense track.|Range extends the ring when base reach is inadequate.
+500 32 22|Area and meteor damage|Bottom upgrades improve close area damage.|Extra reach is worth it where the ring otherwise misses a lane.
+010 12 32|Wide tack defense|Faster shots exploit the improved reach.|More tacks benefit contact at a bend.
+020 12 32|Wide area defense|Faster attack rate helps sustained coverage.|More tacks increase near-track hits.
+030 12 32|Blade crowd damage|Faster blade volleys help group defense.|More projectiles are useful on very close bends.
+040 12 32|Maelstrom and cleanup|Attack speed improves ordinary blade defense between abilities.|Extra tacks improve close passive cleanup; skip either if used solely for the ability.
+050 12 32|Maelstrom burst|Fast ordinary blade attacks cover downtime.|Extra projectiles help close track coverage; ability-only use may not need a crosspath.
+001 12 22|Close tack coverage|Speed multiplies additional tacks.|Range helps if track position is constrained.
+002 12 22|Close tack output|Fast repeated volleys multiply near-track contacts.|Range suits locations where closer placement is impossible.
+003 12 22|Single-target close DPS|Fast firing exploits the many tacks around a blimp.|Reach helps imperfect bends at the cost of speed.
+004 12 22|Close blimp DPS|Attack speed compounds the high projectile count.|Range is an alternative when targets cannot stay close.
+005 12 22|Intense close damage|Use the faster attack rate at tight bends with damage-type support if needed.|Range is situational when contact geometry is poor.
+[Ice Monkey]
+100 22 32|Early slow|Faster freezes improve control uptime.|Larger radius controls more track.
+200 22 32|Early Camo and Lead freeze|Faster freezes exploit Cold Snap's wider damage coverage.|Radius is useful for separated lanes.
+300 22 32|Shard crowd damage|Faster freezing creates more opportunities for shard chains.|Radius helps freeze multiple densely packed waves.
+400 32 22|Brittle debuff|Wider radius exposes more targets to allied attacks.|Faster freezing helps refresh coverage at close range.
+500 32 22|Damage amplification|Radius helps apply the debuff to more lanes and allies' targets.|Faster freezing may improve uptime on a compact lane.
+010 12 32|Freeze control|Cold Snap adds Camo and Lead access.|Radius helps reach more targets with supplied damage support.
+020 12 32|Freeze and refreeze|Cold Snap expands independent coverage.|Radius supports a wider frozen zone.
+030 32 12|Arctic slow aura|Radius covers more approach track.|Cold Snap helps the ordinary freeze attack against Camo and Lead.
+040 00 32|Global freeze ability|Save cash for ability-focused control.|Radius helps the ordinary aura if important between freezes.
+050 32 12|Global freeze and support|Radius expands local control and useful positioning.|Cold Snap improves ordinary independent coverage; ability-only use can skip.
+001 12 22|Wide freeze|Cold Snap covers otherwise immune target types.|Faster freeze supports close control with MIB.
+002 12 22|Persistent freeze|Camo and Lead access expands refreezing opportunities.|Faster cycles suit susceptible dense waves.
+003 12 22|Ranged freeze|Cold Snap increases independent coverage and useful targets.|Faster attacks are useful with buffs.
+004 12 22|Icicle crowd damage|Cold Snap ensures the main freeze can engage Camo and Lead.|Rate helps repeated icicles with coverage supplied.
+005 12 22|MOAB slowing|Cold Snap helps against DDTs without relying solely on external detection and damage support.|Speed is preferred when reliable MIB and Camo coverage are already available.
+[Glue Gunner]
+100 22 32|Early slow and coating|Splatter spreads glue to dense groups.|Stickier glue is useful on long isolated targets.
+200 22 32|Corrosion cleanup|Splatter applies corrosion to more Bloons.|Longer-lasting glue helps on long lanes.
+300 22 32|Damage over time|Splatter spreads dissolving glue across groups.|Stickier glue suits sparse waves.
+400 22 32|Ceramic dissolution|Splatter increases number of coated targets.|Longer duration helps when targets remain alive for extended periods.
+500 22 32|High-tier group dissolution|Maximize coating coverage on dense waves.|Extra duration and slow are situational if coverage already suffices.
+010 12 32|Group coating|Corrosion adds independent cleanup.|Stronger slow helps allied damage over long track segments.
+020 32 12|Group slow|Longer and stronger slowing increases time for allied attacks.|Corrosion gives a little independent damage.
+030 32 12|Rapid group slow|Stronger long-lived glue supports a damage core.|Corrosion is useful for independent cleanup.
+040 32 12|Global glue debuff|Longer-lasting slowing extends allied damage opportunities.|Corrosion helps ordinary attackers and coated targets.
+050 32 12|Global amplification|Longer-lasting glue supports sustained allied damage.|Corrosion adds cleanup; prioritize ability timing over crosspath if cash is tight.
+001 22 12|Long-duration slow|Splatter coats more Bloons.|Corrosion adds damage where further targets are absent.
+002 22 12|Stronger slow|Splatter spreads control across a group.|Corrosion helps solo cleanup.
+003 22 12|MOAB slow|Splatter affects more grouped blimps.|Corrosion can add incidental damage but control is the main reason to buy.
+004 22 12|Group stun control|Splatter increases coating opportunities on groups.|Corrosion helps trigger damage-dependent secondary effects; check actual mechanics.
+005 22 12|Heavy MOAB control|Broad coating benefits groups of blimps.|Corrosion is situational for extra damage on sparse targets.
+[Desperado]
+100 21 31|Distance-based rate|Eagle Eye adds Camo without paying for critical hits.|Wanderer increases weapon speed when isolated from non-Wanderer towers.
+200 22 31|Sparse distant targets|Bullseye adds distance-based critical hits to Standoff speed.|Wanderer is useful if positioned apart from non-Wanderers; Nomad rewards crowded targets instead.
+300 22 31|Sparse-target revolver|Bullseye adds distant critical hits to Lead-capable revolver shots.|Wanderer boosts isolated weapon fire.
+400 22 32|Revolver ranged damage|Eagle Eye complements repeated shots on distant targets.|Wanderer is useful when positioned away from other monkeys.
+500 22 32|High-tier gunfire|Use the distant critical-hit opportunity and independent detection.|Lower-path placement benefits are situational.
+010 12 32|Early Camo gunfire|Range and long-range attack effects complement detection.|Wanderer supports remote placement.
+020 12 32|Distance critical damage|Long-range upgrades suit the critical-hit mechanic.|Lower path suits isolated deployment.
+030 12 32|Rifle damage|Extend reach to exploit rifle targeting.|Lower-path placement effects suit a remote firing position.
+040 12 32|Marked-target support|Range helps cover the important target group.|Lower path supports independent coverage; consider skipping if only the mark matters.
+050 12 32|High-tier mark and damage|Long-range upgrades complement sustained fire.|Remote-placement flexibility helps on spread maps.
+001 21 12|Isolated early defense|Eagle Eye supplies inexpensive Camo detection.|Quickdraw and Standoff benefit distant sparse targets when detection is provided.
+002 21 12|Dense-target independent defense|Camo access aids Nomad's dense-lane role; life-loss benefits do not apply in CHIMPS.|Quickdraw rewards distance, but Standoff's sparse-target bonus competes with Nomad.
+003 21 11|Close shotgun control|Eagle Eye gives independent Camo; distant crits are a poor fit for close shotgun contact.|Quickdraw can help the distant pistol attack.
+004 21 11|Close MOAB knockback|Camo access helps the shotgun target unsupported lanes.|Quickdraw supports distant pistol fire; do not rely on life loss in CHIMPS.
+005 21 11|Close shotgun damage|Eagle Eye adds detection without paying for a distance-based crit on a close attack.|Quickdraw helps distant non-shotgun fire if relevant.
+[Sniper Monkey]
+100 22 32|Lead and single-target damage|Shrapnel and Camo turn each high-damage shot into group coverage.|Fast firing suits isolated targets with detection support.
+200 22 32|High-damage sniper|Shrapnel exploits increased damage against lined-up groups.|Speed is better for isolated high-health targets.
+300 32 22|MOAB damage|Faster firing focuses large damage on individual blimps.|Shrapnel and Camo provide crowd cleanup.
+400 32 22|MOAB stun|Faster shots help keep a blimp stunned.|Camo and shrapnel control groups and improve independent DDT access where the model permits.
+500 32 22|MOAB debuff|Fast firing maintains pressure and debuff application.|Shrapnel and Camo suit distributed targets without support.
+010 11 32|Early global Camo|Full Metal Jacket adds Lead access at modest cost.|Fast firing suits ordinary Camo targets that lack Lead.
+020 12 32|Shrapnel damage|Higher damage benefits both shot and shrapnel.|Faster fire handles frequent lower-health groups.
+030 12 32|Bouncing group damage|Higher damage complements repeated bounces.|Attack speed is useful against many weak groups.
+040 12 32|Supply and group cleanup|Damage improves ordinary bouncing defense.|Faster firing suits continuous crowd cleanup; ability-only buyers can save.
+050 12 32|Global support and damage|Damage enhances group clearing while the elite buff supports snipers.|Fast firing suits low-health waves or high-damage external buffs.
+001 12 22|Early rate|High-damage bullets improve individual targets and Lead.|Camo and shrapnel suit densely packed waves.
+002 12 22|Rapid single-target attack|Damage and Lead access benefit every rapid shot.|Shrapnel spreads shots against groups.
+003 12 22|Full-auto DPS|High bullet damage increases single-target output.|Shrapnel and Camo shift the role toward crowd cleanup.
+004 12 22|Global sustained DPS|High damage complements rapid fire.|Shrapnel and Camo help waves with many small targets.
+005 12 22|High single-target damage|Damage per shot leverages Elite Defender's firing rate.|Shrapnel suits dense waves when single-target damage is sufficient.
+[Monkey Sub]
+100 32 22|Water early damage|Fast dart and airburst improvements exploit nearby groups.|Heat-tipped darts are useful when Lead is the main gap.
+200 32 22|Global network damage|Airburst benefits from spotted targets across the map.|Heated darts handle Lead if nearby spotters are available.
+300 00 22|Decamo support|Submerge for detection stripping; save for allied damage.|Heat-tipped darts can help when also using the surfaced attack.
+400 22 32|Submerged area damage|Heat-tipped darts improve reactor damage access.|Rate path helps if the relevant attack receives the improvement; verify the tracked source.
+500 00 22|Ability cooldown support|Buy for its aura and reactor; avoid optional upgrades if only supporting abilities.|Heat-tipped darts can help the reactor's local damage.
+010 32 12|Early dart group damage|Airburst exploits the enhanced dart pierce.|Advanced Intel extends attack opportunities on spread maps.
+020 32 12|Early Lead and group damage|Airburst supplies secondary cleanup.|Advanced Intel expands range through spotters.
+030 32 12|Ballistic damage|Faster attack and secondary darts help sustained defense.|Advanced Intel aids long-distance targeting.
+040 00 32|First Strike burst|Save cash when bought for the ability.|Faster ordinary attacks aid defense between uses.
+050 32 12|Entrance missile and DPS|Improve ordinary attacks if the tower is also your damage core.|Advanced Intel covers distant lanes; for entrance missiles alone save cash.
+001 12 22|Twin shot defense|Advanced Intel exploits long-distance sight lines.|Heated darts add Lead coverage.
+002 12 22|Airburst cleanup|Advanced Intel delivers airbursts to spotted groups across the map.|Heated darts help mixed Lead waves.
+003 12 22|Triple dart damage|Spotters increase attack uptime.|Heat is useful where most targets are locally in range.
+004 12 22|Sub AP damage|Global spotting increases opportunities for MOAB damage.|Heat-tipped darts improve independent damage coverage.
+005 12 22|Sub army DPS|Use a spotter network so buffed darts attack across the map.|Heated darts suit a close water setup with Lead gaps.
+[Monkey Buccaneer]
+100 22 32|Early water DPS|Hot grapes add strong close scatter damage and Lead access.|Crow's Nest adds range and Camo.
+200 22 32|Dual attack damage|Grape volleys benefit from repeated fire.|Camo and reach suit unsupported lanes.
+300 22 32|Destroyer DPS|Hot grapes exploit high attack rate and close broadside placement.|Crow's Nest handles unsupported Camo and distant track.
+400 22 32|Carrier damage|Hot grapes improve the ship's local attack; position for good broadside contact.|Crow's Nest supports detection and wider local reach.
+500 22 32|Carrier and fleet buff|Hot grapes favor close ship damage; place supporting water and air towers well.|Crow's Nest for Camo coverage if the fleet lacks it.
+010 12 32|Grape coverage|Rate and double-shot upgrades improve ordinary ship damage.|Crow's Nest is preferable for independent Camo coverage.
+020 12 32|Hot grape damage|Faster fire complements the hot grapes.|Range and Camo suit independent ship defense.
+030 12 32|Cannon DPS|Fast ship attacks help sustained cannon/grape cleanup.|Crow's Nest covers Camo if unsupported.
+040 00 12|MOAB takedown|Save cash if buying primarily to hook blimps.|Fast fire improves ordinary defense between ability uses.
+050 12 32|Pirate ability and damage|Attack rate helps between takedowns.|Crow's Nest handles independent Camo; skip either for ability-only use.
+001 22 12|Early range|Hot grapes cover mixed Bloons nearby.|Faster shooting suits existing external Lead coverage.
+002 22 12|Independent Camo|Hot grapes add Lead and close group coverage.|Fast fire is useful under MIB or for non-Lead waves.
+003 00 22|Trade income|Save for another merchant if farming is the only goal.|Hot grapes supply meaningful early defense if spare.
+004 00 22|Trade fleet income|Prioritize building the fleet rather than defense upgrades.|Hot grapes help when the ship must also defend.
+005 00 22|Merchant synergy|Spend on the trade network to exploit income effects.|Hot grapes are optional defensive utility.
+[Heli Pilot]
+100 22 32|Quad dart coverage|IFR grants independent Camo and movement upgrades aid tracking.|Faster darts suit supported close track coverage.
+200 22 32|Mobile tracking|IFR covers Camo while pursuit follows targets.|Faster firing improves DPS with detection supplied.
+300 22 32|Rotor cleanup|IFR enables independent Camo pursuit.|Faster firing is useful when allied radar already supplies detection.
+400 32 22|Apache DPS|Faster firing improves sustained damage.|IFR suits standalone Camo coverage.
+500 32 22|High-tier mobile damage|Rate upgrades complement sustained multi-weapon fire.|IFR is useful if external detection is not reliable.
+010 12 32|Mobile early defense|Quad darts enhance ordinary attack coverage.|Faster fire is useful if projectile spread misses.
+020 12 32|Independent Camo heli|Quad darts improve sustained defense.|Bottom rate is useful when hits are well aligned.
+030 12 32|Downdraft control|Quad darts clean up around the downdraft zone.|Faster firing can improve ordinary damage; control-only purchase may skip.
+040 00 12|Relocation and supply|Save cash for support and placement; extra income is unavailable in CHIMPS.|Quad darts improve ordinary defense if required.
+050 00 12|Marine and ability support|Prioritize ability use without assuming crosspaths buff spawned marines.|Quad darts enhance the helicopter's own ordinary attack.
+001 12 22|Fast mobile damage|Quad darts multiply useful projectile contacts.|IFR gives independent detection.
+002 12 22|Fast attack heli|Quad darts complement firing rate.|IFR for unsupported Camo.
+003 22 12|MOAB shove|Movement upgrades help pursue targets and IFR detects Camo.|Quad darts help damage rather than pure control.
+004 12 22|Comanche damage|Quad darts increase main attack opportunities.|IFR helps unsupported Camo waves; linked units have separate checks.
+005 12 22|Comanche sustained damage|Quad darts improve the parent helicopter's fire.|IFR is useful if external Camo support is unavailable.
+[Mortar Monkey]
+100 32 22|Early splash|Burny Stuff applies damage over time to the blast area.|Reload improves sustained hit frequency.
+200 32 22|Blast damage|Burn damage complements wide hits.|Rapid reload is useful against fast waves.
+300 32 22|Ceramic splash|Burn upgrades aid cleanup of damaged groups.|Rate helps repeated blasts on a precisely aimed lane.
+400 32 22|Heavy area damage|Burning damage exploits the wide blast.|Faster firing improves pressure where groups enter frequently.
+500 22 32|Large area control|Reload improves stun and heavy blast frequency.|Burn is useful when damage over time gets full duration.
+010 12 32|Rapid early artillery|Larger blasts catch more targets each shot.|Burn and aiming improvements favor persistent groups.
+020 12 32|Rapid splash|Heavy blasts capitalize on the increased firing rate.|Burn adds persistent damage.
+030 12 32|MOAB artillery|Larger blasts improve coverage of blimp groups.|Burn is useful when enemies remain alive long enough.
+040 12 32|Artillery burst|Bigger blasts help aim into dense waves during rapid fire.|Burn adds cleanup outside the burst.
+050 12 32|Ability and sustained artillery|Blast size aids crowded firing zones.|Burn suits persistent contacts; ability-only use may need neither.
+001 22 12|Accurate early artillery|Faster shells exploit concentrated aim.|Larger explosions compensate on broad bends.
+002 22 12|Burn damage|Faster fire helps maintain burn coverage.|Blast size spreads burning across packed groups.
+003 22 12|Decamo utility|Reload increases stripping opportunities at a choke point.|Blast radius suits wide entrances.
+004 22 12|Defortification support|Faster shells refresh coverage as blimps enter.|Larger explosions catch wider groups.
+005 22 12|Damage over time and stripping|Reload improves handling of continuously entering blimps.|Bigger explosions are useful where many targets arrive spread out.
+[Dartling Gunner]
+100 22 32|Precision early fire|Rate and Camo help sustained aim.|Pierce suits crowded lanes.
+200 22 32|Laser shock damage|Rate applies shock frequently and detection broadens targets.|Pierce helps crowded lanes.
+300 22 32|Laser lane damage|Fast fire and Camo suit long straights.|Pierce suits dense lines with radar.
+400 22 32|Beam damage|Rate and Camo complement long beam contact.|Pierce helps extreme density.
+500 22 32|High-tier beam|Speed and detection complement continuous beam contact.|Pierce with supported detection.
+010 12 32|Early detection|Focused shots and shock improve contact.|Pierce suits groups.
+020 12 32|Rapid aimed fire|Laser shock rewards sustained aim.|Pierce helps straight packed lanes.
+030 12 32|Rocket group damage|Focused aim and shock improve rocket contact.|Pierce helps large groups.
+040 12 32|Rocket storm burst|Top upgrades improve defense between bursts.|Pierce assists crowded lanes.
+050 12 32|Heavy MOAB damage|Focus and shock help hit blimps repeatedly.|Pierce suits numerous aligned targets.
+001 22 12|Early pierce|Rate and detection exploit higher pierce.|Accuracy suits narrow distant lanes.
+002 22 12|Dense-lane fire|Rate and detection cover dense waves.|Focused aim helps precise shots.
+003 22 12|Wide buckshot damage|Rate and detection are valuable at close range.|Accuracy helps if pellets spread too widely.
+004 22 12|Buckshot blimp damage|Rate and Camo sustain clustered damage.|Focused aim improves distant connection.
+005 22 12|High-tier buckshot|Fast firing and detection suit dense close hits.|Accuracy suits longer range.
+[Wizard Monkey]
+100 22 32|Precision early magic|Fireball and manually aimed Wall of Fire clear groups.|Camo and range suit independence.
+200 22 32|Arcane bolt and area|Wall of Fire handles groups while strong bolts cover survivors.|Camo and range help unsupported lanes.
+300 32 22|Arcane sustained damage|Camo and magic range improve bolt contact.|Wall of Fire helps fixed chokepoints.
+400 32 22|Arcane blimp damage|Range and detection let bolts engage sooner.|Fireball and wall clean up groups.
+500 32 22|Archmage damage|Detection and range are useful; check effects already embedded in the main tier.|Fire upgrades can help local area damage.
+010 12 32|Early splash|Guided stronger bolts complement fireball.|Camo and reach cover unsupported lanes.
+020 11 32|Wall of Fire control|Guided Magic lets you manually place the wall at a high-contact bend.|Monkey Sense grants Camo detection without placement control.
+030 32 12|Dragon breath DPS|Camo and range improve fire stream contact.|Guided Magic lets you place the wall.
+040 32 12|Phoenix and local DPS|Camo and range aid ordinary fire between phoenix uses.|Guided wall placement aids chokepoints; skip if used solely for the ability.
+050 32 12|Permanent phoenix damage|Detection and reach improve ordinary coverage.|Guided wall placement helps chokepoints.
+001 22 12|Early range|Wall of Fire exploits track coverage.|Guided bolts and damage suit sparse targets.
+002 22 12|Early Camo damage|Wall supplies local Camo cleanup.|Guided stronger bolts suit distant targets.
+003 00 22|Decamo support|Save cash when only stripping Camo.|Wall of Fire provides local defense.
+004 22 12|Necromancer cleanup|Wall of Fire helps collect pops near the graveyard.|Guided bolts suit sparse waves.
+005 22 12|Undead army damage|Wall helps local cleanup and graveyard generation.|Guided stronger bolts suit targets beyond wall placement.
+[Super Monkey]
+100 22 32|High-rate laser|Range and pierce improve coverage.|Knockback and Camo aid unsupported defense.
+200 22 32|Plasma DPS|Range and pierce extend plasma contact; check Purple coverage.|Knockback and Camo aid control.
+300 22 32|Sun Avatar DPS|Range and pierce benefit rapid projectiles.|Knockback and Camo favor isolated placement.
+400 22 32|Temple damage|Range and pierce improve post-sacrifice coverage; prioritize sacrifices.|Knockback and detection help independently.
+500 22 32|Temple damage and support|Range and pierce aid the damage core; plan sacrifices separately.|Knockback and detection help without buffs.
+010 32 12|Long-range damage|Knockback and detection add control.|Laser and plasma boost rapid attacks; inspect Purple immunity. Requires separate coverage for Purple and Glass when those are lost.
+020 32 12|Wide sustained damage|Dark upgrades preserve versatility.|Plasma increases sustained DPS with coverage supplied. Requires separate coverage for Purple and Glass when those are lost.
+030 32 12|Dual-arm DPS|Knockback and Camo support standalone use.|Plasma amplifies dual attacks. Requires separate coverage for Purple and Glass when those are lost.
+040 12 32|Tech Terror DPS|Plasma improves attacks between abilities.|Dark upgrades help unsupported waves; ability-only buyers can skip.
+050 12 32|Anti-Bloon burst|Plasma benefits sustained firing.|Knockback and Camo offer versatility.
+001 22 12|Knockback damage|Range and pierce aid groups.|Plasma improves damage with appropriate type support. Requires separate coverage for Purple and Glass when those are lost.
+002 22 12|Camo and control|Range and pierce preserve non-plasma attack types.|Plasma improves sustained damage with Purple covered elsewhere. Requires separate coverage for Purple and Glass when those are lost.
+003 22 12|Dark Knight blimp damage|Range and pierce handle groups.|Plasma improves focused DPS. Requires separate coverage for Purple and Glass when those are lost.
+004 12 22|Dark Champion damage|Plasma complements sustained attacks.|Range and pierce suit broad coverage.
+005 12 22|High-tier dark damage|Plasma improves sustained fire; consider portal role separately.|Range and pierce cover more area; portal-only use can skip.
+[Ninja Monkey]
+100 32 22|Early Camo damage|Seeking and caltrops aid winding lanes.|Distraction and decamo support allies.
+200 32 22|Shuriken damage|Seeking improves hits and caltrops catch leaks.|Distraction and stripping support a cluster.
+300 31 22|Double shuriken DPS|Seeking improves hits without paying for caltrops automatically.|Decamo helps allies without detection.
+400 31 22|Jitsu damage|Seeking helps the volley connect around bends.|Distraction and decamo add control.
+500 31 22|Shinobi-buffed damage core|Seeking helps many shuriken connect; prioritize Shinobi stacks.|Decamo and distraction favor support.
+010 12 32|Distraction control|Speed and sharpness improve contact.|Seeking and caltrops aid winding tracks.
+020 12 32|Camo stripping|Frequent hits help strip Camo.|Seeking helps on bends.
+030 00 12|Shinobi stacking|Maximize overlapping buffs before extras.|Top speed and pierce make a fighting support ninja.
+040 00 12|Global slowdown|The activated slow is the goal; save cash for damage.|Top upgrades improve ordinary attacks.
+050 00 12|Global blimp slowdown|Spend on damage and ability timing.|Top upgrades aid ordinary defense.
+001 12 22|Homing damage|Sharp and fast shuriken improve hits.|Distraction and stripping support allies.
+002 12 22|Track cleanup|Top upgrades boost shuriken while caltrops catch leaks.|Middle upgrades aid control.
+003 12 22|Flash bomb control|Rate and pierce improve attack opportunities.|Distraction and decamo aid allies.
+004 12 22|Sticky MOAB damage|Faster attacks give more application opportunities; do not assume bomb stacking.|Decamo and distraction add utility.
+005 12 22|Master Bomber damage|Top path supports attack and bomb application.|Middle path suits utility.
+[Alchemist]
+100 32 22|Early potion splash|Faster throwing aids repeated attacks.|Acid and stripping suit sustained blimp contact.
+200 31 22|Dip support|Faster throwing helps deliver buffs to eligible attackers.|Perishing Potions improves persistence.
+300 22 31|Berserker Brew support|Perishing Potions improves buff duration and usage.|Faster throwing aids sharing among attackers.
+400 22 31|Strong Stimulant support|Buff persistence helps a high-value attacker.|Faster throwing helps distribute buffs.
+500 00 31|Permanent Brew support|Permanent buffs do not need duration extensions; save if application speed suffices.|Faster throws help distribute buffs across a cluster.
+010 32 12|Acid damage|Faster potions increase ordinary damage.|Larger splash and Dip add allied utility.
+020 32 12|Fortified stripping|Faster attacks refresh acid and stripping.|Larger splash supports groups.
+030 32 12|Blimp explosion support|Throw faster to coat incoming blimps.|Larger splash and Dip aid mixed support.
+040 00 32|Transformation burst|Save if buying for the ability.|Faster throwing improves regular defense.
+050 00 12|Group transformation|Invest in eligible transformation targets first.|Top potion utility supports downtime.
+001 12 22|Faster potions|Larger splash and Dip aid allies.|Acid and stripping suit blimps.
+002 12 22|Acid pool cleanup|Large splash and Dip support nearby defense.|Acid and stripping aid persistent targets.
+003 12 22|Lead conversion income|Larger splash coats groups of eligible Lead; do not buy for income in CHIMPS.|Acid suits mixed damage.
+004 12 22|Rubber to Gold income|Wide coating helps group income where permitted.|Middle acid effects add defense.
+005 00 12|Blimp conversion|Save if conversion is the only role; consider lost pop income.|Larger splash and Dip supply allied support.
+[Druid]
+100 22 32|Early hard thorns|Extra thorns improve dense-wave contact.|Vengeance suits safe life-loss setups outside CHIMPS.
+200 22 32|Lightning cleanup|Thorn upgrades improve ordinary volley damage.|Rate and range suit sustained fire.
+300 32 22|Storm control|Range and rate help cover knockback gaps.|Extra thorns strengthen ordinary groups.
+400 32 22|Ball lightning damage|Range and rate aid storm coverage.|Extra thorns aid cleanup.
+500 32 22|Storm global control|Rate and reach aid local damage; prioritize tornado targeting.|Thorns help near dense waves.
+010 12 32|Early thorn volley|Hard thorns and lightning add group/types coverage.|Rate and range aid susceptible waves.
+020 12 32|Regrow control|Lightning clears groups while hard thorns expand types.|Rate and range suit long contact.
+030 12 32|Vine cleanup|Lightning and hard thorns add ordinary damage.|Rate and range aid local attack coverage.
+040 00 12|Jungle income and vines|Save if buying for income or vines alone.|Lightning improves ordinary group defense.
+050 00 12|Global track damage|Avoid extra ordinary thorn spending unless local defense needs it.|Lightning broadens local coverage; income disabled in CHIMPS.
+001 12 22|Early rage attack|Hard thorns and lightning add coverage.|More thorns exploit favorable spacing.
+002 12 22|Vengeance damage|Hard thorns and lightning help groups; do not plan on losing lives in CHIMPS.|Extra thorns help volleys.
+003 22 12|Wrath DPS|Extra thorns benefit sustained speed.|Hard thorns and lightning add type utility.
+004 22 12|Poplust support|Extra thorns complement boosted rate within a Druid cluster.|Hard thorns help Lead gaps.
+005 22 12|Avatar damage core|Extra thorns exploit high damage and Poplust speed.|Hard thorns and lightning aid unsupported type coverage.
+[Mermonkey]
+100 22 32|Early tridents|Middle pierce and freeze-related effects improve dense groups.|Camo and homing aid isolated coverage.
+200 22 32|Fast trident damage|Middle control complements group damage.|Homing and detection help bends.
+300 22 32|Abyss crowd damage|Middle effects strengthen clustered damage.|Bottom detection suits independent defense.
+400 22 32|Abyss damage/support|Middle control helps maintain dense groups.|Bottom suits unsupported Camo.
+500 22 32|Abyss support core|Middle control aids crowded track beside the army.|Bottom complements own damage.
+010 12 32|Early water damage|Faster tridents exploit improved contact.|Bottom detection and homing aid independence.
+020 12 32|Pierce and control|Fast volleys aid sustained pressure.|Bottom reach aids unsupported lanes.
+030 12 32|Riptide control|Top speed suits continuous waves.|Bottom detection helps if no radar.
+040 12 32|Arctic damage|Rate supports repeated cold damage.|Detection and homing aid spread tracks.
+050 12 32|High-tier area damage|Rate aids repeated pressure.|Detection and homing suit unsupported coverage.
+001 12 22|Seeking and Camo|Top speed improves seeking trident coverage.|Middle pierce and freezing assist groups.
+002 12 22|Echosense range network|Top speed improves own damage; add other Echosense towers for the network bonus.|Middle pierce and freeze help dense groups.
+003 00 22|Allure and decamo control|Save for damage-over-time allies and place the melody where it holds targets.|Middle pierce and freezing aid ordinary trident defense.
+004 00 22|Resonance support|Prioritize compatible damage-over-time allies.|Middle helps ordinary local defense.
+005 00 22|Harmonic stall and support|Invest in damage-over-time allies, Hero cooldown synergy and Magic pierce coverage.|Middle upgrades improve local ordinary tridents.
+[Skywarden]
+100 32 22|Early wide air defense|Bottom precision suits cold synergy.|Middle energy improves ordinary damage opportunities. Requires separate coverage for Purple and Glass when those are lost.
+200 32 22|Extended range|Bottom precision benefits frozen targets.|Energy complements broad coverage. Requires separate coverage for Purple and Glass when those are lost.
+300 32 22|Zephyr coverage|Bottom assists cold-related synergy.|Energy aids ordinary damage across the lane. Requires separate coverage for Purple and Glass when those are lost.
+400 32 22|Galesage decamo|Bottom fits an Ice-heavy defense; support-only use may skip.|Energy aids damage when also an attacker. Requires separate coverage for Purple and Glass when those are lost.
+500 32 22|Long-range air pressure|Bottom supports frozen synergy.|Energy enhances broad projectile coverage. Requires separate coverage for Purple and Glass when those are lost.
+010 12 32|Early energy damage|Reach helps sustained hits over more track.|Bottom precision aids cold cleanup.
+020 12 32|Plasma projectile effects|Top coverage allows more projectile interactions.|Bottom favors frozen targets.
+030 12 32|Lightning combo support|Top range and Camo help apply combos; combine Energy/Plasma with Sharp/Shatter allies.|Bottom cold effects fit Ice-backed groups.
+040 12 32|Thunder Charge support|Top reach and detection aid combo coverage while ability buffs nearby projectiles.|Bottom precision and shatter complement frozen-target teams.
+050 12 32|Stormwrath projectile synergy|Range helps set up conduits; bring Energy or Plasma attackers to trigger lightning.|Bottom cold effects support freeze-heavy teams.
+001 12 22|Early precision|Reach extends aimed attack opportunities.|Middle helps group damage.
+002 12 22|Frozen synergy|Range covers a wide freeze zone.|Middle complements projectile-heavy defense.
+003 12 22|Coldchain control|Range controls a longer approach.|Middle cleans up controlled targets.
+004 12 22|Frozen Verdict damage|Reach supports access to frozen targets.|Middle complements projectile interactions.
+005 12 22|Winter damage synergy|Range and Camo aid frozen-target coverage; pair with other freeze sources.|Middle energy effects suit projectile-heavy allies.
+[Banana Farm]
+100 22 32|Early income|Valuable Bananas increases reliably collected income.|Automatic collection prevents missed pickups.
+200 22 32|Early production|Valuable Bananas multiplies produced cash.|Collection upgrades reduce losses.
+300 22 32|Plantation economy|Value boosts substantial production.|Convenience helps if otherwise missing pickups.
+400 22 32|Research facility income|Value boosts high-value crates.|Collection helps busy rounds.
+500 22 32|Large farm economy|Value improves major production; position near relevant buffs.|Auto-collection helps missed crates.
+010 12 32|Early cash value|Top creates more bananas to receive value boost.|Collection convenience prevents waste.
+020 12 32|Valuable production|Top production increases collection.|Bottom convenience suits inattentive collection.
+030 12 32|Bank deposits|Production increases deposits before interest and capacity.|Bottom convenience helps balance management.
+040 12 32|Bank and loan economy|Production raises deposits; plan debt separately.|Convenience aids bank management.
+050 12 32|High-tier bank ability|Production raises ordinary deposits while ability timing drives value.|Convenience helps balances; ability-only use may skip.
+001 12 22|Collection convenience|Top production increases early collection.|Value helps when production is adequate.
+002 12 22|Safe collection|Production increases collected income.|Value is an alternative purchase sequence.
+003 12 22|Marketplace income|Top increases automatic cash.|Value can be competitive with applicable MK; compare income and price.
+004 12 22|Marketplace fleet synergy|Production raises cash alongside trade buffs.|Value can compete with Knowledge.
+005 12 22|High-tier passive income|Production helps direct cash; consider trade network separately.|Value suits different purchase timing and Knowledge.
+[Spike Factory]
+100 22 32|Early pile damage|Faster production supplies large piles.|Smart targeting protects a chosen exit.
+200 22 32|Lead-safe cleanup|Fast production increases pile supply.|Smart targeting protects a chosen exit and opening wave.
+300 22 32|Spiked ball damage|Faster production builds high-damage piles.|Smart targeting helps lane allocation.
+400 22 32|Spike mine damage|Fast production supplies more mines.|Smart targeting supports a particular choke.
+500 22 32|High-tier mine damage|Rate increases repeated mine supply.|Smart targeting suits lane allocation.
+010 12 32|Early rapid piles|White Hot Spikes broadens types and pile size.|Smart targeting aids selected exit.
+020 12 32|Rapid cleanup|Hot larger piles improve damage and Lead access.|Smart targeting ensures correct lane.
+030 12 32|MOAB pile damage|White Hot Spikes improves types and pile size.|Smart targeting suits multiple exits.
+040 12 32|Spike Storm burst|Larger hot spikes complement ordinary and ability piles where applicable.|Smart Spikes helps opening and targeting.
+050 12 32|Carpet of spikes|Larger hot piles cover Lead and sustained pressure.|Smart targeting aids ordinary placement.
+001 22 12|Persistent cleanup|Fast production builds reserve.|Hot spikes cover Lead leaks.
+002 22 12|Targeted exit defense|Rate supplies more targeted piles.|Hot spikes handle immune leaks.
+003 12 22|Long-life reserve|Hot spikes handle Lead. Choose this for an unsupported exit.|Production grows reserves during downtime. Prefer this when Lead and DDT damage support is reliable.
+004 12 22|Deadly reserve|White Hot Spikes covers Lead leaks. Choose this for an unsupported exit.|Fast production grows reserve ahead of threats. Prefer this when Lead and DDT damage support is reliable.
+005 12 22|Perma-Spike stockpile|White Hot Spikes gives independent Lead access. Choose this for an unsupported exit.|Fast production grows a large end-of-track reserve with reliable buffs. Prefer this when Lead and DDT damage support is reliable.
+[Monkey Village]
+100 22 32|Placement support|Radar covers Camo for the nearby cluster.|Discounts repay themselves on eligible planned purchases.
+200 22 32|Attack-speed support|Radar combines Drums and detection.|Discounts suit a growing cluster with detection.
+300 22 32|Primary support|Radar covers Camo for primary damage.|Discounts reduce eligible spending.
+400 22 32|Primary ability support|Radar helps still-unsupported primary attackers.|Discounts aid eligible purchases; otherwise save.
+500 32 22|Primary support/Ballista|Discounts aid primary army building; Ballista has native Camo in this model.|Radar helps nearby non-Camo towers.
+010 12 32|Regrow-zone utility|Range and Drums aid attackers.|Discounts fit new purchases.
+020 12 32|Detection aura|Drums and range support many attackers.|Discounts help if Drums already supplied.
+030 12 32|Damage-type aura|Range and Drums improve coverage and sustained fire.|Discounts reduce eligible purchases.
+040 12 32|Ability buff|Range and Drums add persistent support.|Discounts aid army building.
+050 12 32|Global ability support|Range and Drums provide local persistent value.|Discounts suit overlapping Drums.
+001 12 22|Discount economy|Range extends discounts and Drums aids attackers.|Radar helps unsupported detection.
+002 12 22|Discount cluster|Drums and range complement army construction.|Radar addresses Camo gaps.
+003 00 12|Pop income support|Save if only buying income; no extra income in CHIMPS.|Range and Drums aid a local cluster.
+004 00 12|Town economy|Save if no additional defensive buff needed.|Range and Drums aid allied attacks.
+005 00 12|Farm sacrifice economy|Prioritize farm sacrifice and income conditions.|Range and Drums provide local support.
+[Engineer Monkey]
+100 32 22|Early sentries|Pin and nail effects support cleanup.|Deconstruction helps blimps.
+200 32 22|Sentry production|Pin controls Bloons for sentries.|Deconstruction aids target-specific damage.
+300 32 22|Sprockets sentry DPS|Pin and Oversize Nails improve ordinary group defense and sentry effectiveness.|Deconstruction grants sentry and nail damage to MOAB and Fortified targets.
+400 32 22|Sentry group damage|Pin controls enemies beside deployed types.|Deconstruction adds own damage; check inheritance.
+500 32 22|Champion sentry damage|Pin and ordinary nail coverage aid cleanup; do not assume sentry inheritance.|Deconstruction aids engineer hits.
+010 12 32|Early blimp damage|Sentries aid sustained groups.|Pin and nails control close enemies.
+020 12 32|Extended deconstruction|Sentries add attack sources.|Pin improves group control.
+030 12 32|Foam support|Faster deployment helps where measured; place foam at a choke.|Pin complements local defense.
+040 00 12|Overclock support|Spend on the recipient; crosspaths do not justify themselves on the buff alone.|Sentries help during downtime.
+050 00 12|Ultraboost support|Prioritize stacking on a high-value target.|Sentries improve ordinary damage, not a stronger buff.
+001 12 22|Early nail coverage|Sentries aid sustained defense.|Deconstruction adds target-specific damage.
+002 12 22|Pin control|Sentries aid cleanup of pinned targets.|Deconstruction helps important targets.
+003 12 22|Double gun DPS|Sentries increase coverage.|Deconstruction focuses important targets.
+004 12 22|Trap cleanup/income|Faster deployment aids trap replacement; inspect timing.|Range helps precise placement; no extra income in CHIMPS.
+005 12 22|Large trap cleanup|Faster replacement aids rapid filling.|Range and placement suit constrained entrances.
+[Beast Handler]
+100 00 21|Aquatic beast development|Invest in main beast and matching merge power first.|A small dinosaur covers land separately.
+200 00 31|Aquatic damage|Save for the next tier or merge contribution.|A small bird adds separate relocation.
+300 00 21|Aquatic capture|Merge matching beasts; a crosspath does not raise shark power.|Dinosaur can cover a nearby land lane.
+400 00 31|Aquatic blimp control|Prioritize matching merges and water placement.|Bird serves an unrelated lane role.
+500 00 21|High aquatic capture|Budget required merges and beast power.|Dinosaur supplies separate land coverage.
+010 00 11|Land beast development|Save for a stronger land beast or matching merge.|A fish gives separate water defense.
+020 00 31|Land damage|Increase land beast power before separate beast.|Bird adds relocation utility.
+030 00 11|Land crowd damage|Merge matching beasts to improve dinosaur.|Fish covers separate water track.
+040 00 31|Land stun/damage|Prioritize land beast power and timing.|Bird adds independent relocation.
+050 00 11|High land damage|Budget matching merges before unrelated beasts.|Fish supplies separate water damage.
+001 00 21|Bird development|Save for matching bird power.|Dinosaur gives separate land defense.
+002 00 11|Bird relocation|Invest in bird's own power.|Fish gives unrelated water damage.
+003 00 21|Bird control|Merge matching birds; crosspaths are separate beasts.|Dinosaur cleans up a holding zone.
+004 00 11|Bird blimp control|Prioritize matching bird merges and placement.|Fish covers a water lane.
+005 00 21|High bird control|Budget matching merges and compatible damage allies.|Dinosaur adds separate land damage if needed.
+[Monkey Ace]
+100 32 22|Early air DPS|Sharper darts and centering aid pierce/contact.|Spy Plane adds detection and pineapple.
+200 32 22|Rapid air coverage|Pierce complements many darts.|Spy Plane suits unsupported Camo.
+300 32 22|Fighter blimp damage|Sharper darts aid ordinary damage; position flight well.|Spy Plane gives Camo utility.
+400 32 22|High dart volume|Pierce suits dense waves and flight control aids coverage.|Spy Plane helps without radar.
+500 32 22|Sky Shredder damage|Pierce complements enormous dart volume.|Spy Plane suits independence.
+010 12 32|Early explosive air support|Top upgrades improve ordinary darts.|Centered flight aids track overlaps.
+020 12 32|Air Camo coverage|Top improves dart output.|Sharper darts and centered flight help geometry.
+030 32 12|Bomber lane damage|Centered flight lines up bomb runs.|Top improves ordinary darts outside bomb lane.
+040 00 32|Ground Zero burst|Buy for nuke; save if passive damage irrelevant.|Centered flight helps bomber contact.
+050 00 32|Tsar burst|Prioritize ability timing and allied damage.|Centered flight helps passive positioning.
+001 12 22|Early dart pierce|Rate and dart count benefit stronger projectiles.|Spy Plane helps Camo.
+002 12 22|Centered air coverage|Top improves repeated volleys on chosen figure.|Spy Plane adds detection.
+003 12 22|Homing dart DPS|Faster and more numerous seeking darts improve groups.|Spy Plane covers independent Camo.
+004 12 22|Spectre sustained damage|Rate aids damage to groups and blimps.|Spy Plane supplies Camo.
+005 12 22|Flying Fortress damage|Rate complements high sustained projectile output.|Spy Plane when no radar.
+[Bloonscrapper]
+100 22 32|Early suction|Wider Maw and Metal Muncher enhance slowing and Lead shredding.|Bottom reach and capacity suit spread lanes.
+200 22 32|Suction group defense|Metal Muncher supplies faster shredding and Lead coverage.|Bottom capacity helps collection limits.
+300 22 32|Suction and shredder|Metal Muncher grants Lead shredding; Camo still requires support and DDT eligibility remains unresolved.|Bottom range/capacity helps spread lanes.
+400 22 32|MOAB warp control|Metal Muncher supplies stronger Lead-capable shredding, not native Camo.|Bottom reach/capacity suits wide entrances.
+500 22 32|High suction control|Middle upgrades assist Lead shredding without assuming detection or DDT damage.|Bottom capacity aids wide placement.
+010 12 32|Early coverage utility|Top suction aids grouped targets.|Bottom reach helps poor placement.
+020 12 32|Lead shredding|Top improves suction opportunities.|Bottom capacity and range suit lengthy lanes.
+030 12 32|Scrap, decamo and group damage|Top suction collects clusters steadily for scrap; the main tier already removes Camo, Lead and Regrow.|Bottom reach/capacity helps dispersed targets.
+040 12 32|Scrap launch and recycling|Top suction helps fill scrap for abilities; extra cash is unavailable in CHIMPS.|Bottom reach/capacity helps constrained maps.
+050 12 32|Molten Maw damage and support|Top suction supplies scrap for the slag ability against groups.|Bottom reach and capacity aid broader placement.
+001 22 12|Extended coverage|Metal Muncher adds Lead and shred speed; Camo is not granted by this crosspath.|Top suction helps dense waves.
+002 22 12|Capacity and range|Wider Maw and Metal Muncher improve slowing and Lead shredding.|Top suction suits supported dense lanes.
+003 22 12|Mobile cleanup|Metal Muncher gives faster Lead shredding while moving; use external Camo support.|Top suction improves group capture.
+004 22 12|Roving MOAB damage|Middle upgrades aid Lead shredding while rage builds from Red pops.|Top suction fits vulnerable groups.
+005 22 12|High roaming control|Middle upgrades aid Lead shredding; do not assume unsupported Camo or DDT damage.|Top suction suits supported groups.

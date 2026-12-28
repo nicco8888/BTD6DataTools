@@ -18,4 +18,4 @@ btd6 = "btd6tools.cli:main"
 packages = ["btd6tools"]
 
 [tool.setuptools.package-data]
-btd6tools = ["catalog.json", "ui/*.html", "ui/*.css", "ui/*.js"]
+btd6tools = ["catalog.json", "strategy_data.txt", "intelligence.txt", "strategy_review.json", "ui/*.html", "ui/*.css", "ui/*.js", "ui/*.ico"]

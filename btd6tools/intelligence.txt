@@ -1,0 +1,110 @@
+[Dart Monkey]
+1|Straight lanes or walls for bouncing spiked balls.|Primary Training and Glue stall.|Open maps reduce bounce opportunities.|Juggernaut for ceramic corridors; Ultra-Juggernaut for wall bounces.|StrikerJones:8
+2|Aim volleys down dense lanes; cluster eligible Darts for transformations.|Primary Training and Jungle Drums.|Transformation downtime and incomplete detection.|Triple Shot for groups; Fan Club and Plasma Fan Club for timed bursts.|PatFusty:3
+3|Long sightlines for bolts.|Alchemist and Jungle Drums.|Critical hits are intermittent; scattered groups can leak.|Crossbow for reach; Sharp Shooter and Crossbow Master for sustained bolt damage.|Geraldo:5
+[Boomerang Monkey]
+1|Bends with groups; Glaive Lord close to track.|Glue control and Primary Training.|Sparse targets reduce ricochets and orbit contact.|Ricochet/MOAR for crowds; Lord for close crowd core.|PatFusty:3
+2|Long repeated contact with targets.|Alchemist, Jungle Drums and timed Call to Arms.|Short contact wastes fast bursts.|Bionic for sustained fire; Turbo for burst; Perma Charge for sustained output.|PatFusty:3
+3|Aligned kylie lanes and a blimp choke.|MOAB slows and focused damage.|Knockback depends on eligibility and direction.|Kylie for lines; Press for stall; Domination for control.|DanDMonke:15
+[Bomb Shooter]
+1|Dense choke point before allied damage.|Striker Jones and Primary Training.|Explosive immunities and wide-spaced targets.|Impact and Crush for group stall.|StrikerJones:4
+2|Long blimp approach with time for follow-up.|MOAB Glue, Maim and Striker Jones.|Ability cooldown; ordinary attacks may miss immune layers.|Mauler for blimps; Assassin/Eliminator for priority bursts.|StrikerJones:10
+3|Bends with closely packed ceramic children.|Primary Training and Glue Splatter.|Scattered targets reduce recursion; life-loss passive not suitable for CHIMPS.|Cluster/Recursive for cleanup; Blitz for sustained defense.|StrikerJones:4
+[Tack Shooter]
+1|Ring overlapping a bend or several close track segments.|Primary Training, damage buffs and slowing.|Ring contact and separate meteor/Purple checks.|Hot Shots early; Ring/Inferno for dense waves.|Gwendolin:5
+2|Central spot near busy track; time ability on waves.|Primary Mentoring and cooldown support.|Ability intermittent; blade direction affects hits.|Blade for defense; Maelstrom for burst cleanup.|PatFusty:3
+3|Immediately beside tight bend for projectile convergence.|Alchemist, Pat's Roar, Embrittlement or Super Brittle.|Weak track contact wastes tacks; check Lead/Frozen coverage.|Sprayer then Overdrive/Tack Zone for sustained close damage.|PatFusty:3
+[Ice Monkey]
+1|Freeze ahead of the primary damage core.|High-projectile allies benefit from Brittle debuffs.|Frozen can interfere with allied Sharp attacks.|Shards for chains; Brittle upgrades for amplification.|Silas:2
+2|Aura over long crowded bend.|MIB or Frozen-capable allies.|White immunity and ability cooldowns.|Arctic for local control; Snowstorm/AZ for timed global stall.|Silas:5
+3|Long approach to damage core.|Glue and anti-MOAB damage.|Control restrictions; DDT needs detection and compatible damage.|Cryo/Icicles for cleanup; Impale for blimp stall.|Silas:8
+[Glue Gunner]
+1|Apply early for corrosion ticks.|Slow/stun allies and grouped targets.|Fast leaks can outrun slow damage.|Dissolver/Liquefier/Solver for group dissolution.|Sauda:11
+2|Broad coverage ahead of damage.|Damage core; time Strike/Storm before burst.|Debuff timing and coating differ.|Hose for coverage; Strike/Storm for amplification.|Sauda:11
+3|Coat entering blimps ahead of choke.|MOAB Press, Maim and DPS.|Control restrictions; BAD requires damage.|MOAB Glue for stall; Relentless/Super Glue for control.|Sauda:11
+[Desperado]
+1|Distant sightline with sparse targets.|Range support and separate crowd clearer.|Dense or close targets reduce conditional rate.|Quickdraw/Standoff for distance, Big Iron/revolvers for sparse targets.|Etienne:2
+2|Long sightline for rifle and distance crits.|Pair Take Aim/marks with precision damage allies.|Crits and mark effects conditional; cash restrictions in CHIMPS.|Deadeye for rifle/buff; high tiers for marks.|Etienne:8
+3|Isolated spot beside tight bend for shotgun.|Separate support cluster covers rest of track.|Non-Wanderers reduce stacks; life-loss effects unreliable in CHIMPS.|Nomad for groups; Enforcer/Avenger control; Phantom damage.|Geraldo:3
+[Sniper Monkey]
+1|Clear sightline to high-value blimps.|Fast DPS behind Maim/Cripple; Alchemist.|Blocked sight and single-target focus can let children through.|Deadly Precision for priority targets; Maim/Cripple stall/debuff.|Etienne:8
+2|Clear sightline for clustered bounces.|Other Snipers benefit from Elite support.|Bounces require nearby targets; Supply cash disabled in CHIMPS.|Bouncing for groups; Supply/Elite mixed support.|Etienne:8
+3|Unobstructed sightline for priority targets.|Alchemist, Drums and Elite Sniper.|Low shot damage needs buffs or upgrades; provide crowd cleanup.|Semi/Full Auto/Defender sustained pressure.|PatFusty:3
+[Monkey Sub]
+1|Water near dense lane for submerged pulse; spotters when surfaced.|Advanced Intel spotters; Brickell and ability towers for Energizer.|Surfaced and submerged coverage differ; water required.|Intel for range; Submerge/Reactor for decamo; Energizer cooldown support.|AdmiralBrickell:3
+2|Water with long contact for ballistic fire.|Commander group for passive damage; First Strike high-value targets.|Ability/entrance missiles differ from ordinary hits.|Ballistic for groups; First Strike burst; Pre-Emptive entrance pressure.|AdmiralBrickell:8
+3|Water with spotted track.|Commander cluster, Brickell and Drums.|Airburst needs follow-up targets; remote hits depend on spotters.|Airburst cleanup; AP blimps; Commander army.|AdmiralBrickell:3
+[Monkey Buccaneer]
+1|Water beside track for broadside and grapes.|Brickell; Flagship supports water/air allies.|Aircraft and ship have separate sources; distant grapes miss.|Destroyer DPS; Carrier/Flagship wider damage and support.|AdmiralBrickell:3
+2|Water beside long track for cannon/grapes.|Brickell and damage core during ability downtime.|Hooks affect eligible blimps; cooldown matters.|Cannon splash; Pirates/Lord selective removals.|AdmiralBrickell:8
+3|Safe water unless ship needs to defend.|Trade Empire fleet and Central Markets.|Income disabled in CHIMPS.|Merchantman income; Favored/Empire for trade scaling.|Benjamin:1
+[Heli Pilot]
+1|Track targets for long uninterrupted contact.|Drums, Alchemist and type support.|Angle and detection affect hits.|Quad/Rotors early; Apache sustained mobile damage.|Rosalia:4
+2|Downdraft upstream of damage; relocation as needed.|Damage core and cooldown support.|Downdraft target restrictions; income disabled in CHIMPS.|Downdraft control; Chinook support; Poperations ability utility.|Rosalia:4
+3|Track incoming blimps near damage choke.|Allied MOAB DPS and control.|Shove restrictions; Comanche linked units differ.|Shove for stall; Comanche for sustained mobile damage.|Rosalia:4
+[Mortar Monkey]
+1|Aim at crowded bends.|Striker Jones and control.|Retarget moving groups; explosive immunity.|Shock control; Big One/Biggest One group damage.|StrikerJones:7
+2|Aim at blimp streams and dense waves.|Striker Artillery Command.|Burst needs cooldown; targets may leave aim area.|Heavy Shells blimps; Battery/Pop and Awe bursts.|StrikerJones:10
+3|Aim near entrance for stripping.|Gwendolin Signal Flare buff; downstream damage.|Property removal differs from damage.|Signal Flare decamo; Shattering stripping; Blooncineration persistent damage.|Gwendolin:5
+[Dartling Gunner]
+1|Aim down the longest straight.|Control and MIB as needed.|Frequent aim changes waste beam contact.|Laser Cannon to Plasma/Ray sustained beams.|Rosalia:17
+2|Aim at blimp lane; time Rocket Storm.|MOAB stall and crowd cleanup.|Spread and ability uptime.|Hydra groups; Storm burst; MAD blimps.|Rosalia:17
+3|Close to track for pellet convergence.|Pat's Roar and Super Brittle.|Distant spread misses.|Buckshot to BADS/BEZ close sustained damage.|PatFusty:3
+[Wizard Monkey]
+1|Guided coverage over bends/obstacles.|Alchemist, Magic support and decamo.|Damage types differ by source.|Mastery ordinary magic; Spike blimps; Archmage multiple attacks.|ObynGreenfoot:11
+2|Wall precisely at bend or overlap.|Gwendolin Dragon Breath buff, Glue slow.|Purple immunity and wall contact; Phoenix ability separate.|Wall early defense; Breath sustained; Phoenix burst.|Gwendolin:5
+3|Busy lane to collect pops and deploy undead.|Wall of Fire for graveyard; upstream stripping.|Graveyard availability and placement limit output.|Shimmer decamo; Necromancer/PoD graveyard damage.|ObynGreenfoot:11
+
+[Super Monkey]
+1|Wide contact area; leave room for Temple sacrifices.|Alchemist and support Village.|Sacrifices excluded from standard prices; type gaps vary.|Sun Avatar core; Temple/God sacrifice planning.|ObynGreenfoot:11
+2|Wide central lane for rapid dual attacks.|Rate/damage buffs and MIB if plasma loses types.|Ability cooldown differs from ordinary DPS.|Robo damage; Terror/Anti-Bloon bursts.|Rosalia:17
+3|Long blimp contact lane with reposition options.|MOAB slows and sustained damage support.|Portal utility differs from DPS; high price.|Dark Knight/Champion sustained blimp damage; Legend special defense.|ObynGreenfoot:11
+[Ninja Monkey]
+1|Bends near Shinobi cluster.|Shinobi stacks and Alchemist; MIB if type gaps.|Projectile contact and buff range.|Double/Jitsu DPS; Grandmaster supported core.|ObynGreenfoot:11
+2|Cluster buffers around damage ninja.|Grandmaster/Master Bomber; cooldown support.|Recipient eligibility; ability doesn't require crosspath.|Shinobi stacks; Sabotage timed slows.|DanDMonke:15
+3|Frequent blimp contact beside group choke.|Shinobi, MOAB stall and ceramic clearer.|Sticky hits not guaranteed to stack; sources differ.|Flash control; Sticky/Master Bomber blimps.|ObynGreenfoot:11
+[Alchemist]
+1|Near intended recipient, avoid unrelated towers consuming throws.|Fast multi-projectile Ninja/Tack.|Duration, throw rate and eligible recipients limit uptime.|Dip/Brew early; Stimulant/Perma core support.|PatFusty:3
+2|Coat blimps before dense damage zone.|Compatible transformation recipients and ordinary DPS.|Explosion needs destruction; transformation requires eligible units.|Concoction for groups; Tonic/Total Transformation burst.|ObynGreenfoot:11
+3|Near entrance where eligible targets first appear.|Downstream towers finish coated targets.|Conversion changes pop income; CHIMPS restrictions.|Lead/Rubber income; BMA conversion.|Benjamin:1
+[Druid]
+1|Bend where storms can blow back groups.|Obyn and downstream damage core.|Knockback and lightning target restrictions.|Storm control, Ball Lightning damage, Monarch broader control.|ObynGreenfoot:9
+2|Broad track contact for thorns/vines.|Obyn and farms where income allowed.|CHIMPS cash restrictions; local and global attacks differ.|Jungle control; Bounty income; Forest track damage.|ObynGreenfoot:5
+3|Cluster Poplust around Avatar near long contact.|Obyn, Poplust, Alchemist/MIB.|Vengeance depends on lives; no loss in CHIMPS.|Wrath rate, Poplust stacks, Avatar core.|ObynGreenfoot:8
+[Mermonkey]
+1|Crowded water/land overlap beside army.|Pierce/control allies; inspect abyssal support.|Tentacles and tridents have separate damage.|Abyss Dweller through Lord for local crowd damage.|ObynGreenfoot:11
+2|Long trajectory for growing tridents.|Freeze-capable allies and range; time Ice Jet.|Travel and aim affect growth; freeze blocks some Sharp attacks.|Riptide growing hits; Arctic/Popseidon cold bursts.|Silas:5
+3|Melody holds targets in main damage zone.|Corrosive Glue, burn and other DoT; Magic/Hero buffs high tier.|Target eligibility and capture geometry.|Alluring stall; Resonance blimps; Final Harmonic synergy.|ObynGreenfoot:11
+[Skywarden]
+1|Wide sightline or long stance; near recipients.|Obyn and allies exploiting wind pull/decamo.|Stance changes rate; distance conditions.|Wind Weaver control; Galesage decamo; Farwind range.|ObynGreenfoot:8
+2|Track overlap where allied projectiles hit combo targets.|Energy/Plasma plus Sharp/Shatter attackers.|Combo timing and plasma type gaps.|Conduit combos; Decree ability; Archon lightning web.|ObynGreenfoot:9
+3|Overlapping frozen lanes.|Silas, Ice Monkeys and shatter allies.|Frozen targets and ice triggers needed.|Coldchain control; Verdict ice explosions; Winter frozen synergy.|Silas:7
+[Banana Farm]
+1|Safe spot with room for income support.|Central with research facilities; Geraldo fertilizer.|Collection loss and opportunity cost.|Production to Plantation/Facility; Central network.|Geraldo:9
+2|Safe spot with easy bank monitoring.|Plan withdrawals/capacity and defense cash.|Deposits not spendable; interest, debt and ability timing.|Bank interest; IMF loan; Monkey-Nomics ability.|Benjamin:5
+3|Safe space; reserve water fleet placement.|Trade Fleet and automatic collection.|Opportunity cost; no farms in CHIMPS.|Marketplace automatic income; Central fleet synergy; Wall Street passive cash.|Geraldo:9
+[Spike Factory]
+1|Choke or exit for pile contacts.|Alchemist and rate buffs.|Placement and buildup time; mines need contact.|Spiked Balls to Mines/Super Mines reserves.|Rosalia:4
+2|Blimp lane; time storm before dangerous groups.|Cooldown support and MOAB control.|Ability/ordinary piles differ; not all piles hit.|SHREDR blimps; Storm/Carpet broad spikes.|Rosalia:4
+3|Last exit with quiet rounds for accumulation.|Alchemist or MIB; front defense preserves reserve.|Stockpile can be exhausted; Lead/DDT gaps.|Long Life/Smart targeting; Deadly/Perma reserve.|Rosalia:4
+[Monkey Village]
+1|Cover useful Primary cluster.|Primary attackers and ability users.|Local range/eligibility; Ballista separate damage.|Drums then Training/Mentoring/Expertise support.|Etienne:8
+2|Cover damage core with Radar/MIB.|Damage towers with type gaps; timed Call/Homeland.|Target restrictions still apply; abilities transient.|Radar detection, MIB types, Call/Homeland burst buffs.|PatFusty:3
+3|Place before eligible purchases; farm sacrifice zone for Opolis.|Discount low-tier army; farm economy.|Discounts eligible purchases only; CHIMPS income restrictions.|Business/Commerce discounts; Town/City/Opolis income.|Geraldo:9
+[Engineer Monkey]
+1|Sentry placement reaching frequent track.|Pin and Deconstruction where relevant.|Sentry duration and separate stats.|Sprockets rate; Expert types; Champion sentries.|PatFusty:3
+2|Foam at choke; target valuable buff recipient.|High-value DPS or farms; stack Ultraboost.|Foam stripping and ability uptime.|Foam decamo; Overclock/Ultraboost targeted buffs.|Geraldo:11
+3|Trap at intended entrance; select placement.|Other defense for leaks; faster replacement.|Capacity, collection, and CHIMPS income restrictions.|Double Gun nails; Trap collection; XXXL eligible large blimps.|PatFusty:3
+[Beast Handler]
+1|Water near target lane; relocate beast.|Matching aquatic merges and separate land defense.|Water, merge costs and capture restrictions.|Fish to shark; high tiers need aquatic power.|Etienne:8
+2|Close bend for dinosaur; handlers arranged for merges.|Matching dinos and control allies.|Separate beasts don't increase main power.|Raptor group damage; higher tiers stun/heavy hits.|Sauda:11
+3|Drop-off near strong damage zone.|Matching bird merges and high-DPS allies.|Capture eligibility and geometry.|Bird tiers for relocation; budget required merges.|DanDMonke:15
+[Monkey Ace]
+1|Flight path overlaps busy lanes.|Flagship or Rosalia; MOAB stall.|Flight geometry and detection.|Fighter blimps; Operation/Shredder projectile volume.|Rosalia:4
+2|Align bomber runs; time nuke on dangerous waves.|Cooldown support and ordinary DPS.|Contact and ability eligibility differ.|Bomber lanes; Ground Zero/Tsar burst.|Geraldo:11
+3|Flight path with repeated seeking/Spectre contacts.|Rate/damage buffs and Flagship.|Seeking not proof of every damage type.|Neva-Miss seeking; Spectre/Fortress sustained damage.|Rosalia:4
+[Bloonscrapper]
+1|Choke to suck/shred groups before exit.|Downstream damage and Camo support.|Separate filters; DDT uncertainty.|Heavy Duty groups; Xenofitted+ MOAB control.|Rosalia:4
+2|Wide busy lane for scrap collection.|Allies capitalize on property stripping; time launch.|Scrap supply and recycling differ; CHIMPS restrictions.|Chomper strip; Belcher/Molten Maw scrap burst.|Rosalia:4
+3|Maintain close contact moving across lanes.|Other defense covers gaps; Lead support.|Rage depends on Red pops; DDT uncertainty.|All-Terrain cleanup; Grind/Roving pressure.|Rosalia:4
+

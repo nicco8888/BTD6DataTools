@@ -8,7 +8,7 @@ import re
 from collections import defaultdict
 from pathlib import Path
 
-from . import crosspaths, mechanics, references
+from . import crosspaths, mechanics, references, strategy, rounds, intelligence
 from .crosspaths import main_codes, options
 
 STATIC = Path(__file__).with_name("ui")
@@ -31,8 +31,10 @@ class Snapshot:
         self.rows = {}
         self.towers = {}
         self.heroes = {}
+        self.intel = {}
         self.icons = {}
         self.gallery = []
+        self.rounds = {}
         self.status = "Ready"
         if self.meta["status"] != "decoded":
             self.status = "Unsupported model. Only the snapshot tools are available."
@@ -115,6 +117,9 @@ class Snapshot:
                     if code in main_codes():
                         builds[code]["signature"] = crosspaths.signature(builds, code)
 
+        strategy.attach(self.towers)
+        self.rounds = rounds.reference(self.table("Rounds", []), self.table("Bloons", []))
+
         for r in self.table("Heroes"):
             name, level = r["Hero"], str(r["Level"])
             hero = self.heroes.setdefault(name, {"levels": {}, "skins": {}})
@@ -130,6 +135,8 @@ class Snapshot:
                     "stages": [{"level": s["first"], "pic": picture(s["portrait"])}
                                for s in info["stages"]],
                 }
+
+        self.intel = intelligence.assemble(self.towers, self.heroes, self.table("Knowledge", []))
 
         labels = defaultdict(set)
         for key, record in images.items():
@@ -148,7 +155,7 @@ class Snapshot:
         return {
             "status": self.status, "meta": self.meta, "towers": self.towers,
             "heroes": self.heroes, "icons": self.icons, "targets": list(mechanics.TARGETS),
-            "codes": main_codes(), "notes": notes,
+            "codes": main_codes(), "notes": notes, "rounds": self.rounds, "intel": self.intel,
         }
 
 
@@ -174,9 +181,11 @@ def page(payload):
     # Embedded data must remain plain text even when a note contains HTML.
     data = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).replace("<", r"\u003c")
     return (STATIC / "index.html").read_text(encoding="utf8").replace(
+        "/*ICON*/", base64.b64encode((STATIC / "fieldguide.ico").read_bytes()).decode("ascii")
+    ).replace(
         "/*STYLE*/", (STATIC / "style.css").read_text(encoding="utf8")
     ).replace("/*SCRIPT*/", "\n".join((STATIC / file).read_text(encoding="utf8")
-                                    for file in ("app.js", "planner.js"))).replace(
+                                    for file in ("scenarios.js", "play.js", "purchase.js", "intelligence.js", "app.js", "planner.js"))).replace(
         "/*PAYLOAD*/", data
     ).encode("utf8")
 

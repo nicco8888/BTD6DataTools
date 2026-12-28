@@ -73,13 +73,25 @@ class Workspace:
             except (OSError, KeyError, ValueError, TypeError):
                 continue
         data = snap.data(self.notes()) if snap else {"status": "Build a Steam snapshot to start."}
-        return {**data, "root": str(self.root), "folders": folders, "error": self.error,
+        try:
+            preferences = guide.read(self.root / "guide-preferences.json", {})
+        except (OSError, ValueError):
+            preferences = {}
+        return {**data, "preferences": preferences if isinstance(preferences, dict) else {},
+                "root": str(self.root), "folders": folders, "error": self.error,
                 "selected": snap.folder.name if snap else "", "gallery": snap.gallery if snap else []}
 
     def action(self, req):
         with self.lock:
             op = req["op"]
             snap = self.snap
+            if op == "preferences":
+                prefs = req.get("preferences")
+                if not isinstance(prefs, dict) or len(json.dumps(prefs)) > 12000:
+                    raise ValueError("Invalid guide preferences")
+                # Separate from user notes/observations and immutable snapshots.
+                save(self.root / "guide-preferences.json", prefs)
+                return {}
             if self.job["busy"]:
                 raise ValueError("Wait for the current operation to finish.")
             if op == "select":
